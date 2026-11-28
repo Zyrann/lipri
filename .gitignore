@@ -1,0 +1,64 @@
+# gradle
+
+.gradle/
+build/
+out/
+classes/
+
+# eclipse
+
+*.launch
+
+# idea
+
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# vscode
+
+.settings/
+.vscode/
+bin/
+.classpath
+.project
+
+# macos
+
+*.DS_Store
+
+# fabric
+
+run/
+
+# SmartBuilder / test output
+logs/
+run-selftest/
+run-servertest/
+
+# local console output of gradle runs
+run-selftest-console.log
+run-servertest-console.log
+build-console.log
+test-console.log
+
+# the downloaded Paper + GrimAC test server (recreated by testserver/setup.ps1) and what its scripts / runs write
+testserver/server/
+testserver/start.ps1
+testserver/versions.txt
+testserver/first-run.*
+testserver/stop.txt
+testserver/cmds.txt
+testserver/console.log
+
+# movement-trace baselines and run outputs (the JSON summaries in tools/baseline are kept)
+tools/baseline/*.csv
+run-*.out
+
+# python and the test server pipe
+__pycache__/
+testserver/stdin.txt
+
+# Local release verification log
+/release-build.log

@@ -1,0 +1,517 @@
+plugins {
+    // The template used 1.7-SNAPSHOT, but the owner's Litematica 0.19.61 jar was built with Loom 1.14.10 and Loom
+    // refuses to use a mod built with a newer Loom than itself ("Mod was built with a newer version of Loom").
+    // 1.14.10 needs Gradle 9.x (see gradle/wrapper/gradle-wrapper.properties).
+    id "fabric-loom" version "1.14.10"
+}
+
+base {
+    archivesName = project.archives_base_name
+    version = project.mod_version
+    group = project.maven_group
+}
+
+repositories {
+    // Litematica and MaLiLib are not on masa's own Maven any more; Modrinth serves the exact release files.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+}
+
+loom {
+    runs {
+        // `gradlew runSelftest`: starts the dev game, which creates a flat test world by itself, places an in-memory
+        // schematic through Litematica, runs the checks in com.smartbuilder.dev.SelfTest and exits.
+        // Its files go to run-selftest/ (so run/ stays clean).
+        selftest {
+            client()
+            configName = "SmartBuilder self test"
+            runDir "run-selftest"
+            property "smartbuilder.selftest", "true"
+            // EVERY test run, visible or not: the window never takes the focus and the game never grabs the mouse (dev-only mixins, LESSONS.md S6-20)
+            property "smartbuilder.nofocus", "true"
+            // Bound dev-game memory and background worker pools on the owner's shared PC.
+            // Keep NORMAL OS priority (LESSONS.md S5-2); never apply these to the Prism game.
+            vmArg "-Xms256m"
+            vmArg "-Xmx1024m"
+            vmArg "-XX:ActiveProcessorCount=2"
+            // the settings live in memory only (config/smartbuilder.json is neither read nor written): a run always starts from the defaults
+            property "smartbuilder.config.memory", "true"
+            // Stage 3: the owner's farm is built for real in the test world (read from the test resources)
+            property "smartbuilder.farmfile", file("src/test/resources/real/farm_v3.json").absolutePath
+            // the second permanent acceptance test: the owner's NEW AUTO BREWER, loaded from its real .litematic file through Litematica
+            property "smartbuilder.brewerfile", file("src/test/resources/real/NEW AUTO BREWER.litematic").absolutePath
+            // the third permanent acceptance test (2026-10-03): the owner's Bone Bottem
+            property "smartbuilder.bonefile", file("src/test/resources/real/Bone Bottem.litematic").absolutePath
+            property "smartbuilder.slimefile", file("src/test/resources/real/slime1.litematic").absolutePath
+            property "smartbuilder.test.slimeReserveStock", (project.findProperty("slimeReserveStock") ?: "false").toString()
+            property "smartbuilder.test.slimeStock", (project.findProperty("slimeStock") ?: "").toString()
+            property "smartbuilder.test.slimeShortage", (project.findProperty("slimeShortage") ?: "false").toString()
+            // optional: gradlew runSelftest -Ponly=hopper,tower  (build only the scenarios whose name contains one of these words)
+            property "smartbuilder.only", (project.findProperty("only") ?: "").toString()
+            // the movement trace (one line per tick, every jump with its reason) for every build of the self-test
+            property "smartbuilder.trace", "true"
+            if (project.hasProperty("gameJfr")) vmArg "-XX:StartFlightRecording=filename=${file(project.property('gameJfr')).absolutePath},settings=profile,dumponexit=true,maxsize=256m"
+            if (project.hasProperty("gameGpu")) property "smartbuilder.gpuprofile", file(project.property("gameGpu")).absolutePath
+            // -Pui=shots: the interface run (UI.md): every screen, the HUD and the toasts are shown from sample data at each window size
+            // and GUI scale and saved as screenshots in docs/screenshots (use it with -Pvisible=true so the window has its normal size)
+            property "smartbuilder.ui", (project.findProperty("ui") ?: "").toString()
+            property "smartbuilder.shotdir", file("docs/screenshots").absolutePath
+            // QUIET by default (the owner works on the same PC): a tiny, unfocused, background window (WindowQuietMixin) and the lowest
+            // settings (dev/QuietMode.java). Normal CPU priority on purpose - see QuietMode's own class comment for why (2026-09-27:
+            // below-normal made Windows defer this process's own timers for minutes at a time, even at ~10% system load).
+            // gradlew runSelftest -Pvisible=true  shows the window at its normal size with the normal settings, but it is STILL never focused and the mouse is
+            // STILL never grabbed (smartbuilder.nofocus above): the owner works on the same PC while the run goes on.
+            if (!project.hasProperty("visible")) {
+                property "smartbuilder.quiet", "true"
+                programArgs "--width", "320", "--height", "240"
+            }
+            ideConfigGenerated false
+        }
+        // `gradlew runServertest`: joins the Paper + GrimAC test server on localhost (start it with testserver\\start.ps1 first) as the operator
+        // SBTester, builds the test scenarios there (with the one, careful, way of moving) and exits. Files go to run-servertest/.
+        servertest {
+            client()
+            configName = "SmartBuilder server test"
+            runDir "run-servertest"
+            property "smartbuilder.servertest", "true"
+            property "smartbuilder.nofocus", "true" // (see runSelftest)
+            vmArg "-Xms256m"
+            vmArg "-Xmx1024m"
+            vmArg "-XX:ActiveProcessorCount=2"
+            property "smartbuilder.config.memory", "true"
+            property "smartbuilder.farmfile", file("src/test/resources/real/farm_v3.json").absolutePath
+            property "smartbuilder.brewerfile", file("src/test/resources/real/NEW AUTO BREWER.litematic").absolutePath
+            // the third permanent acceptance test (2026-10-03): the owner's Bone Bottem
+            property "smartbuilder.bonefile", file("src/test/resources/real/Bone Bottem.litematic").absolutePath
+            property "smartbuilder.slimefile", file("src/test/resources/real/slime1.litematic").absolutePath
+            property "smartbuilder.test.slimeReserveStock", (project.findProperty("slimeReserveStock") ?: "false").toString()
+            property "smartbuilder.test.slimeStock", (project.findProperty("slimeStock") ?: "").toString()
+            property "smartbuilder.test.slimeShortage", (project.findProperty("slimeShortage") ?: "false").toString()
+            property "smartbuilder.only", (project.findProperty("only") ?: "").toString()
+            property "smartbuilder.trace", "true"
+            // -Pgrimdebug=true: GrimAC prints its per-tick prediction (P / A / O) to the server console for this player (the Stage 8 Simulation investigation)
+            property "smartbuilder.grimdebug", (project.findProperty("grimdebug") ?: "false").toString()
+            if (project.hasProperty("gameJfr")) vmArg "-XX:StartFlightRecording=filename=${file(project.property('gameJfr')).absolutePath},settings=profile,dumponexit=true,maxsize=256m"
+            if (project.hasProperty("gameGpu")) property "smartbuilder.gpuprofile", file(project.property("gameGpu")).absolutePath
+            // A local TCP jitter proxy may use another port; the default remains the existing Grim test server.
+            def testServerPort = Integer.parseInt((project.findProperty("testServerPort") ?: "25565").toString())
+            if (testServerPort < 1 || testServerPort > 65535) throw new GradleException("testServerPort must be between 1 and 65535")
+            programArgs "--quickPlayMultiplayer", "localhost:${testServerPort}", "--username", "SBTester"
+            // QUIET by default, like runSelftest: -Pvisible=true shows the window
+            if (!project.hasProperty("visible")) {
+                property "smartbuilder.quiet", "true"
+                programArgs "--width", "320", "--height", "240"
+            }
+            ideConfigGenerated false
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Quiet test runs: the lowest settings go into the run folder's options.txt BEFORE the game starts (so the very first world already uses them;
+// dev/QuietMode.java applies the same values once more inside the game). Other lines of options.txt are kept.
+// ---------------------------------------------------------------------------------------------
+def writeTestOptions = { File dir, Map wanted ->
+    dir.mkdirs()
+    def file = new File(dir, "options.txt")
+    def lines = file.exists() ? file.readLines("UTF-8") : ["version:3955"]
+    def out = []
+    def seen = [] as Set
+    lines.each { line ->
+        def key = line.contains(":") ? line.substring(0, line.indexOf(":")) : line
+        if (wanted.containsKey(key)) {
+            out << (key + ":" + wanted[key])
+            seen << key
+        } else {
+            out << line
+        }
+    }
+    wanted.each { k, v -> if (!seen.contains(k)) out << (k + ":" + v) }
+    file.setText(out.join(System.lineSeparator()) + System.lineSeparator(), "UTF-8")
+}
+def quietTestOptions = [
+    renderDistance: "2", simulationDistance: "5", graphicsMode: "0", particles: "2", maxFps: "60", enableVsync: "false", ao: "false",
+    biomeBlendRadius: "0", mipmapLevels: "0", entityShadows: "false", renderClouds: "\"false\"", entityDistanceScaling: "0.5",
+    soundCategory_master: "0.0", pauseOnLostFocus: "false", onboardAccessibility: "false", skipMultiplayerWarning: "true",
+    joinedFirstServer: "true", tutorialStep: "none", overrideWidth: "320", overrideHeight: "240"
+]
+def prismModsDirectory = {
+    def configured = providers.gradleProperty("prismModsDir").orElse(providers.gradleProperty("prism_mods_dir")).orNull
+    if (configured) return file(configured)
+
+    def appData = providers.environmentVariable("APPDATA").orNull
+    return appData ? new File(appData, "PrismLauncher/instances/1.21.1/minecraft/mods") : null
+}
+
+def visibleTestOptions = {
+    // Quiet runs persist their overrides. Restore the owner's actual graphics
+    // choices for visible runs, reading only this allowlist from Prism; never
+    // copy controls/account settings or write to the owner's options file.
+    def modsDir = prismModsDirectory()
+    def source = modsDir ? new File(modsDir.parentFile, "options.txt") : null
+    def graphics = ["renderDistance", "simulationDistance", "graphicsMode", "particles", "ao", "biomeBlendRadius",
+        "mipmapLevels", "entityShadows", "renderClouds", "entityDistanceScaling"] as Set
+    def wanted = [:]
+    if (source?.isFile()) source.readLines("UTF-8").each { line ->
+        def colon = line.indexOf(":")
+        if (colon > 0 && graphics.contains(line.substring(0, colon)))
+            wanted[line.substring(0, colon)] = line.substring(colon + 1)
+    }
+    wanted.putAll([overrideWidth: "0", overrideHeight: "0", maxFps: "60", enableVsync: "false",
+        soundCategory_master: "0.0", pauseOnLostFocus: "false"])
+    return wanted
+}
+def verifyGameResult = { File result, String header ->
+    if (!result.isFile() || result.readLines("UTF-8").find() != header + " RESULT: PASS") {
+        throw new GradleException("The game test did not finish successfully. Read ${result}; closing Minecraft before the test finishes is an incomplete run.")
+    }
+}
+
+tasks.register("verifyTestDisplayOptions") {
+    group = "verification"
+    description = "Checks that a visible run cannot inherit quiet window overrides."
+    doLast {
+        def dir = layout.buildDirectory.dir("test-display-options").get().asFile
+        dir.mkdirs()
+        def options = new File(dir, "options.txt")
+        options.setText("version:3955\nkey_key.forward:key.keyboard.w\n", "UTF-8")
+        writeTestOptions(dir, quietTestOptions)
+        if (!options.readLines("UTF-8").contains("overrideWidth:320")) throw new GradleException("Quiet size was not set")
+        writeTestOptions(dir, visibleTestOptions())
+        def lines = options.readLines("UTF-8")
+        ["overrideWidth:0", "overrideHeight:0", "maxFps:60", "soundCategory_master:0.0", "pauseOnLostFocus:false",
+            "key_key.forward:key.keyboard.w"].each { expected ->
+            if (!lines.contains(expected)) throw new GradleException("Visible test settings lost ${expected}")
+        }
+        if (lines.contains("overrideWidth:320") || lines.contains("overrideHeight:240"))
+            throw new GradleException("A visible run retained the quiet window size")
+    }
+}
+tasks.named("check") { dependsOn("verifyTestDisplayOptions") }
+
+tasks.matching { it.name == "runSelftest" || it.name == "runServertest" }.configureEach { task ->
+    def selftest = task.name == "runSelftest"
+    def result = file((selftest ? "run-selftest" : "run-servertest") + "/smartbuilder/" + (selftest ? "selftest" : "servertest") + "-result.txt")
+    def header = selftest ? "SELFTEST" : "SERVERTEST"
+    doFirst {
+        writeTestOptions(file(selftest ? "run-selftest" : "run-servertest"),
+            project.hasProperty("visible") ? visibleTestOptions() : quietTestOptions)
+        result.parentFile.mkdirs()
+        if (result.exists()) java.nio.file.Files.copy(result.toPath(), new File(result.parentFile, result.name + ".previous").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        // A zero process exit or an older PASS is not evidence that this run completed.
+        result.setText(header + " RESULT: INCOMPLETE\nThis run has not written its final result yet.\n", "UTF-8")
+    }
+    doLast { verifyGameResult(result, header) }
+}
+
+tasks.register("verifyGameResultGuard") {
+    group = "verification"
+    description = "Proves native test failure/incomplete results cannot pass Gradle."
+    doLast {
+        def dir = layout.buildDirectory.dir("game-result-guard").get().asFile
+        dir.mkdirs()
+        def sample = new File(dir, "sample.txt")
+        ["SELFTEST", "SERVERTEST"].each { header ->
+            ["FAIL", "INCOMPLETE", ""].each { status ->
+                sample.setText(status ? header + " RESULT: " + status + "\n" : "", "UTF-8")
+                boolean rejected = false
+                try { verifyGameResult(sample, header) } catch (GradleException expected) { rejected = true }
+                assert rejected : "Accepted a failed or incomplete native result"
+            }
+            sample.setText(header + " RESULT: PASS\nPASS  checks completed\n", "UTF-8")
+            verifyGameResult(sample, header)
+            sample.delete()
+            boolean rejected = false
+            try { verifyGameResult(sample, header) } catch (GradleException expected) { rejected = true }
+            assert rejected : "Accepted a missing native result"
+        }
+    }
+}
+tasks.named("check") { dependsOn "verifyGameResultGuard" }
+
+dependencies {
+    // Fabric
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Litematica + MaLiLib: needed to compile against AND to run `gradlew runClient` with them loaded.
+    modImplementation "maven.modrinth:litematica:${project.litematica_modrinth_version}"
+    modImplementation "maven.modrinth:malilib:${project.malilib_modrinth_version}"
+
+    // Coexistence check only (MIGRATION.md section 4): `gradlew runSelftest -PextraMod=<path to a mod jar> -Ponly=observer` puts that one jar on the dev game's
+    // RUNTIME classpath, so SmartBuilder can be started next to another mod and the log read. Never a compile dependency, never in the release jar.
+    if (project.hasProperty("extraMod")) {
+        modLocalRuntime files(project.property("extraMod").toString())
+    }
+
+    // Tests (no game window needed): JUnit 5. fabric-loader-junit starts Fabric's class loader inside the test JVM so
+    // Minecraft's registries (blocks, items) can be booted with the same access wideners as in the real game.
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
+    testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.2"
+}
+
+tasks {
+    processResources {
+        def propertyMap = [
+            "version"   : project.version,
+            "mc_version": project.minecraft_version,
+        ]
+
+        inputs.properties(propertyMap)
+
+        filesMatching("fabric.mod.json") {
+            expand(propertyMap)
+        }
+    }
+
+    jar {
+        from("LICENSE") {
+            rename { "${it}_${project.base.archivesName.get()}" }
+        }
+        // Development-only helpers (the in-game self-test) are compiled for `runSelftest` but never shipped.
+        exclude "com/smartbuilder/dev/**"
+        // CLAUDE.md Stage 5 task 5 (LESSONS.md S5-11): WindowQuietMixin/MouseQuietMixin only ever move, unfocus or reprioritize the
+        // owner's game window when -Dsmartbuilder.quiet=true (set only by runSelftest/runServertest), but the owner asked for them to
+        // be physically absent from what reaches Prism, not just inert - so out they go, jar and config both.
+        exclude "com/smartbuilder/mixin/dev/**"
+        exclude "smartbuilder-dev.mixins.json"
+        // The source fabric.mod.json lists the dev config (so runSelftest/runServertest load it); the copy that goes INTO the jar must not,
+        // or every launch of the owner's game would log "Error encountered reading mixin config smartbuilder-dev.mixins.json". (Checked
+        // against the bytecode of the project's own Mixin: a listed-but-missing config is only logged, never fatal - that is not what keeps
+        // the game safe, it only keeps the log clean.) The dev line is the only line with that name, so dropping it leaves valid JSON.
+        filesMatching("fabric.mod.json") {
+            filter { String line -> line.contains("smartbuilder-dev.mixins.json") ? null : line }
+        }
+    }
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        it.options.encoding = "UTF-8"
+        it.options.release = 21
+    }
+
+    test {
+        useJUnitPlatform()
+        // the unit tests never read or write the owner's config/smartbuilder.json
+        systemProperty "smartbuilder.config.memory", "true"
+        // gradlew test -Pnoperf : everything except the 50,000-block performance guard (about a minute on its own); the final run of a stage includes it
+        if (project.hasProperty("noperf")) exclude "**/PerformanceTest*"
+        // lets you run e.g. gradlew test -Dfuzz.cases=50 for a quick fuzz
+        systemProperty "fuzz.cases", System.getProperty("fuzz.cases", "300")
+        // extra knobs for profiling runs: gradlew test -Dprobe.ms=30000 -Dprobe.size=40 ; the mid-build re-plan replay: -Dmidbuild.stride=1 (every step), -Dmidbuild.detail=117,135 (print those moments)
+        ["debug.seed", "debug.confirm", "probe.ms", "probe.size", "probe.stories", "probe.flip", "probe.shift", "probe.case", "midbuild.stride", "midbuild.detail"].each { k -> if (System.getProperty(k) != null) systemProperty k, System.getProperty(k) }
+        maxHeapSize = "2g"
+        // Bound GC and worker pools during headless checks on the shared PC too.
+        jvmArgs "-XX:ActiveProcessorCount=2"
+        // profiling: gradlew test -Djfr=build/perf.jfr --tests ... (Java Flight Recorder; read it with: jfr print --events jdk.ExecutionSample)
+        if (System.getProperty("jfr") != null) jvmArgs "-XX:StartFlightRecording=filename=" + System.getProperty("jfr") + ",settings=profile"
+        testLogging {
+            events "passed", "skipped", "failed"
+            showStandardStreams = false
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// verifyDevMixinsExcluded: the build check CLAUDE.md Stage 5 task 5 asked for. Fails the build if the dev-only quiet-mode mixins
+// (WindowQuietMixin / MouseQuietMixin: they move, unfocus or grab the mouse for the window of a TEST run) or their config ever end up
+// back in the jar that deployToPrism copies to the owner's real game. It reads the actual built jar instead of trusting the exclude
+// rules in the `jar` block - if a future edit undoes them, this catches it instead of silently shipping them again. Part of `check`
+// (so `gradlew build` runs it) and a hard dependency of deployToPrism.
+// ---------------------------------------------------------------------------------------------
+tasks.register("verifyDevMixinsExcluded") {
+    group = "verification"
+    description = "Fails if WindowQuietMixin/MouseQuietMixin or their config leak into the jar deployed to Prism."
+    dependsOn "remapJar"
+    doLast {
+        def builtJar = tasks.named("remapJar").get().archiveFile.get().asFile
+        def leaked = []
+        new java.util.zip.ZipFile(builtJar).withCloseable { zip ->
+            zip.entries().each { entry ->
+                if (entry.name.startsWith("com/smartbuilder/mixin/dev/") || entry.name == "smartbuilder-dev.mixins.json") {
+                    leaked << entry.name
+                }
+            }
+        }
+        if (!leaked.isEmpty()) {
+            throw new GradleException("Quiet-mode-only mixin content found in the release jar (it must never reach the owner's real " +
+                "game): ${leaked.join(", ")}. Check the jar { exclude ... } block in build.gradle.")
+        }
+        // the fabric.mod.json inside the jar must be valid JSON and list exactly the production mixin config
+        def modJson = null
+        new java.util.zip.ZipFile(builtJar).withCloseable { zip ->
+            def entry = zip.getEntry("fabric.mod.json")
+            if (entry == null) throw new GradleException("${builtJar.name} has no fabric.mod.json")
+            modJson = new groovy.json.JsonSlurper().parse(zip.getInputStream(entry).bytes)
+        }
+        if (modJson.mixins != ["smartbuilder.mixins.json"]) {
+            throw new GradleException("The fabric.mod.json inside ${builtJar.name} lists the mixin configs ${modJson.mixins}; " +
+                "the release must list exactly [smartbuilder.mixins.json] (the dev config is only for runSelftest/runServertest).")
+        }
+        logger.lifecycle("verifyDevMixinsExcluded: ${builtJar.name} contains no quiet-mode mixin content and lists only smartbuilder.mixins.json.")
+    }
+}
+tasks.named("check") { dependsOn "verifyDevMixinsExcluded" }
+
+// ---------------------------------------------------------------------------------------------
+// verifyNoMeteor: SmartBuilder is a standalone Fabric mod (needs only Fabric API + Litematica + MaLiLib; MIGRATION.md). This fails the build if ANY class
+// we compile (the game classes AND the dev harness) or the remapped release jar still refers to a Meteor Client or Baritone class / package, and if the
+// mod metadata or a mixin config names either of them as a dependency. It reads the real class files (every name a class uses is in its constant pool, as
+// "meteordevelopment/..." in descriptors and "meteordevelopment.meteorclient..." in a Class.forName string), so a leftover import, a fully-qualified name or a
+// reflection string is caught - not just what the source text says. Part of `check` (so of `gradlew build`) and a hard dependency of deployToPrism.
+// ---------------------------------------------------------------------------------------------
+tasks.register("verifyNoMeteor") {
+    group = "verification"
+    description = "Fails if any SmartBuilder class, the release jar, fabric.mod.json or a mixin config refers to Meteor Client or Baritone."
+    dependsOn "classes", "processResources", "remapJar"
+    doLast {
+        def forbidden = ["meteordevelopment", "baritone"]
+        def found = []
+        def scan = { String where, byte[] bytes ->
+            def text = new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1).toLowerCase(Locale.ROOT)
+            forbidden.each { f -> if (text.contains(f)) found << "${where} mentions '${f}'" }
+        }
+        // 1. every compiled class of the main source set (game + dev harness) and every resource
+        sourceSets.main.output.classesDirs.each { dir ->
+            dir.eachFileRecurse { f -> if (f.isFile() && f.name.endsWith(".class")) scan(dir.toPath().relativize(f.toPath()).toString(), f.bytes) }
+        }
+        sourceSets.main.output.resourcesDir.eachFileRecurse { f ->
+            if (f.isFile() && (f.name.endsWith(".json") || f.name.endsWith(".properties") || f.name.endsWith(".txt"))) {
+                def text = f.getText("UTF-8").toLowerCase(Locale.ROOT)
+                (forbidden + ["meteor"]).each { w -> if (text.contains(w)) found << "resource ${f.name} mentions '${w}'" }
+            }
+        }
+        // 2. the release jar as it will be deployed
+        def builtJar = tasks.named("remapJar").get().archiveFile.get().asFile
+        new java.util.zip.ZipFile(builtJar).withCloseable { zip ->
+            zip.entries().each { entry ->
+                if (entry.isDirectory()) return
+                def name = entry.name
+                if (name.endsWith(".class") || name.endsWith(".json")) {
+                    def bytes = zip.getInputStream(entry).bytes
+                    if (name.endsWith(".class")) scan("jar:" + name, bytes)
+                    else {
+                        def text = new String(bytes, "UTF-8").toLowerCase(Locale.ROOT)
+                        (forbidden + ["meteor"]).each { w -> if (text.contains(w)) found << "jar:${name} mentions '${w}'" }
+                    }
+                }
+            }
+        }
+        if (!found.isEmpty()) {
+            throw new GradleException("SmartBuilder must not use Meteor Client or Baritone any more, but found:" + System.lineSeparator() + "  " + found.unique().join(System.lineSeparator() + "  "))
+        }
+        logger.lifecycle("verifyNoMeteor: no class, resource, mixin config or mod metadata of SmartBuilder refers to Meteor Client or Baritone.")
+    }
+}
+tasks.named("check") { dependsOn "verifyNoMeteor" }
+
+// ---------------------------------------------------------------------------------------------
+// deployToPrism: build the addon and copy it into the owner's Prism instance.
+//
+// Safety rules (see CLAUDE.md): the ONLY files ever deleted from the mods folder are jars whose
+// name starts with "lipri-" or "smartbuilder" (our own older builds). Every other mod is left untouched.
+// ---------------------------------------------------------------------------------------------
+// Prepare the movement/executor bytecode that would otherwise load during a
+// build. Leave unused UI/planner classes lazy to avoid extra memory use.
+tasks.named("processResources") {
+    dependsOn tasks.named("compileJava")
+    inputs.files(sourceSets.main.output.classesDirs).withPropertyName("runtimeClasses")
+    doLast {
+        def names = []
+        sourceSets.main.output.classesDirs.asFileTree.visit { entry ->
+            def path = entry.relativePath.segments.join('/')
+            if (!entry.directory && path.endsWith(".class")
+                && (path.startsWith("com/smartbuilder/execute/") || path.startsWith("com/smartbuilder/walk/"))) {
+                names.add(path.substring(0, path.length() - 6).replace('/', '.'))
+            }
+        }
+        new File(destinationDir, "smartbuilder-runtime-classes.txt").setText(names.unique().sort().join("\n") + "\n", "UTF-8")
+    }
+}
+
+tasks.register("deployToPrism") {
+    group = "smartbuilder"
+    description = "Builds the mod and copies ONLY the SmartBuilder jar into the Prism 1.21.1 instance mods folder (replacing older Lipri jars)."
+    dependsOn "build", "verifyDevMixinsExcluded", "verifyNoMeteor"
+
+    doLast {
+        def modsDir = prismModsDirectory()
+        if (!modsDir?.isDirectory()) {
+            throw new GradleException("Cannot find the Prism mods folder:\n  ${modsDir ?: "Set -PprismModsDir for this platform."}\nCheck that the instance exists, or run again with -PprismModsDir=\"<folder>\".")
+        }
+
+        def newJar = tasks.named("remapJar").get().archiveFile.get().asFile
+        if (!newJar.isFile()) {
+            throw new GradleException("The built jar was not found: ${newJar}")
+        }
+
+        // Replace Lipri releases and earlier SmartBuilder builds.
+        def older = (modsDir.listFiles() ?: new File[0]).findAll {
+            def name = it.name.toLowerCase(Locale.ROOT)
+            it.isFile() && name.endsWith(".jar") && (name.startsWith("lipri-") || name.startsWith("smartbuilder"))
+        }
+
+        def closeGameMessage = "\n\nMinecraft still has the file open. Close the game completely (and the Prism instance window), then run this command again."
+        older.each { old ->
+            try {
+                java.nio.file.Files.delete(old.toPath())
+                logger.lifecycle("Removed old build: ${old.name}")
+            } catch (IOException e) {
+                throw new GradleException("Could not delete ${old}." + closeGameMessage, e)
+            }
+        }
+
+        def target = new File(modsDir, newJar.name)
+        try {
+            java.nio.file.Files.copy(newJar.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        } catch (IOException e) {
+            throw new GradleException("Could not copy the new jar to ${target}." + closeGameMessage, e)
+        }
+        logger.lifecycle("Deployed ${newJar.name} to ${modsDir}")
+        logger.lifecycle("Lipri requires Fabric API, Litematica and MaLiLib.")
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// planFile: plan a schematic that was exported in game with ".sb export" and check the plan.
+//
+//   gradlew planFile -Pfile=C:\path\to\export.json
+//   optional: -PoutDir=some\folder   (default: build\plans)   -PmaxMillis=120000
+//
+// No Minecraft is started: only the pure-Java planner classes run. It prints the statistics and the list of MANUAL blocks
+// and writes plan-<name>.txt (+ plan-<name>-steps.txt) into the output folder.
+// ---------------------------------------------------------------------------------------------
+tasks.register("planFile", JavaExec) {
+    group = "smartbuilder"
+    description = "Plans an exported schematic file (-Pfile=<path>) and prints the result."
+    dependsOn "classes"
+    classpath = sourceSets.main.output
+    // FluidFlow uses Minecraft's bundled Fastutil. Keep this standalone runner
+    // on that exact resolved jar too, without loading the Minecraft runtime.
+    classpath += sourceSets.main.compileClasspath.filter { it.name.startsWith("fastutil-") }
+    mainClass = "com.smartbuilder.planner.io.PlanFileMain"
+    doFirst {
+        if (!project.hasProperty("file")) {
+            throw new GradleException("Tell me which file to plan, for example:  gradlew planFile -Pfile=%APPDATA%/PrismLauncher/instances/1.21.1/minecraft/smartbuilder/export/myfarm.json")
+        }
+        def a = [project.property("file").toString(), project.findProperty("outDir")?.toString() ?: "build/plans"]
+        if (project.hasProperty("maxMillis")) a << project.property("maxMillis").toString()
+        args = a
+    }
+}

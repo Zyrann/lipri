@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "com.smartbuilder.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BlockItemAccessor",
+    "CameraMixin",
+    "ClientConnectionMixin",
+    "ClientPlayNetworkHandlerMixin",
+    "ClientPlayerInteractionManagerAccessor",
+    "ClientPlayerInteractionManagerMixin",
+    "MinecraftClientMixin",
+    "MouseMixin",
+    "WorldRendererAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

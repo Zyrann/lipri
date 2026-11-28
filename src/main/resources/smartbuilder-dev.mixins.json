@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.smartbuilder.mixin.dev",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "WindowQuietMixin",
+    "MouseQuietMixin",
+    "PlacementAuditMixin",
+    "GpuProfileMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
