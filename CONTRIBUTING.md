@@ -12,4 +12,4 @@ Run `./gradlew runSelftest` (Windows PowerShell `.\gradlew.bat runSelftest`) to 
 2. Run the tests and note what you verified. Include in-game results if your change affects gameplay.
 3. Open a pull request against `main`. Explain the change and link any issue it addresses.
 
-Submit work you have the rights to share under the project's [CC0 dedication](LICENSE).
+Submit work you have the rights to share under the project's [MIT License](LICENSE).

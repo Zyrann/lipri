@@ -7,7 +7,7 @@
   "authors": [
     "Lipri"
   ],
-  "license": "CC0-1.0",
+  "license": "MIT",
   "icon": "assets/smartbuilder/icon.png",
   "environment": "client",
   "entrypoints": {
