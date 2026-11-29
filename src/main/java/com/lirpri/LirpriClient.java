@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 
 /**
  * Lirpri's one entry point (Fabric's {@code client} entry, {@code fabric.mod.json}). Lirpri is a standalone Fabric mod: it needs only Fabric API,
- * Litematica and MaLiLib. This registers the {@code /sb} commands, the key that opens the screen (it has to be registered before the game's options are built,
+ * Litematica and MaLiLib. This registers the {@code /lipri} commands, the key that opens the screen (it has to be registered before the game's options are built,
  * which this entry point is early enough for), the world and HUD drawing, and - for the development test runs only - starts the self-test harness.
  *
  * <p>The settings ({@code config/lirpri.json}) are NOT read here: they are read the first time something asks ({@code SbConfig.get()}), which is after every mod
@@ -18,7 +18,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 public class LirpriClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        Lirpri.LOG.info("Initializing Lirpri {}", Lirpri.modVersion(Lirpri.MOD_ID));
+        Lirpri.LOG.info("Initializing Lipri {}", Lirpri.modVersion(Lirpri.MOD_ID));
         for (String line : Lirpri.environmentLines()) {
             Lirpri.LOG.info("  {}", line);
         }
@@ -49,6 +49,6 @@ public class LirpriClient implements ClientModInitializer {
             }
         }
 
-        Lirpri.LOG.info("Lirpri loaded: command '/sb' registered, key J opens the screen.");
+        Lirpri.LOG.info("Lipri loaded: command '/lipri' registered, key J opens the screen.");
     }
 }

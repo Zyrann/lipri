@@ -45,24 +45,24 @@ public record LeftItem(int x, int y, int z, String block, String code, String wh
         }
         switch (code) {
             case "CREATIVE_ONLY":
-                return "Survival cannot make this block: place it in creative mode, or ignore it for good with /sb ignore add minecraft:" + id + ".";
+                return "Survival cannot make this block: place it in creative mode, or ignore it for good with /lipri ignore add minecraft:" + id + ".";
             case "FLUID_ESCAPE":
                 if (state.contains("waterlogged=true")) {
                     return "Close the gap(s) the water would escape through (named in the reason), place the " + id + ", then fill it with a water bucket (right-click it).";
                 }
                 return "Close the gap(s) the " + (id.contains("lava") ? "lava" : "water") + " would escape through (named in the reason), then pour the " + (id.contains("lava") ? "lava" : "water") + " with a bucket.";
             case "UNSAFE_REDSTONE":
-                if (w.contains("confirm-tnt")) return "Type /sb start confirm-tnt to have the TNT built (last of all), or place it by hand when everything is built and nothing can power it.";
+                if (w.contains("confirm-tnt")) return "Type /lipri start confirm-tnt to have the TNT built (last of all), or place it by hand when everything is built and nothing can power it.";
                 return "Place it by hand AFTER the rest of the build is finished (a redstone safety rule held it back: placing it earlier would make a piston, dropper or observer fire).";
             case "MISSING_ITEM":
-                return "Get the item into your inventory, then type /sb resume.";
+                return "Get the item into your inventory, then type /lipri resume.";
             case "WRONG_BLOCK":
-                return "Break the block that stands in the way (or fix what it is), then type /sb resume - or place the " + id + " by hand.";
+                return "Break the block that stands in the way (or fix what it is), then type /lipri resume - or place the " + id + " by hand.";
             case "PATH_BLOCKED":
             case "UNREACHABLE":
             case "NO_FACE":
             case "SERVER_REJECTED":
-                return "Place the " + id + " by hand here (the builder could not), then type /sb resume to check the rest.";
+                return "Place the " + id + " by hand here (the builder could not), then type /lipri resume to check the rest.";
             case "PIT_OPEN":
                 return "Put a block in this hole (dirt or cobblestone).";
             case "LEFT_LYING":

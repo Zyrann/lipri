@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The NEW AUTO BREWER (permanent acceptance test next to the farm, see CLAUDE.md): 63 blocks in a 2 x 6 x 7 box packed with hoppers
  * that point every way, droppers, observers, comparators, repeaters, wall and floor torches, a barrel, a lever, a double chest, a
- * brewing stand and a waterlogged trapdoor. The file is the real {@code /sb export} of the Litematica placement; the rules are
+ * brewing stand and a waterlogged trapdoor. The file is the real {@code /lipri export} of the Litematica placement; the rules are
  * re-derived with the current mapper ({@link RealFixtures}).
  *
  * <p>The light block on top cannot be made in survival: the built-in survival-illegal filter (Stage 5, {@code IllegalBlocks}) leaves it out

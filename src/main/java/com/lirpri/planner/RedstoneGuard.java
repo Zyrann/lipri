@@ -33,7 +33,7 @@ import java.util.function.IntPredicate;
  *     is (or, through quasi-connectivity, would be) powered - directly, through dust lines, repeaters and comparators, through conductor blocks, or
  *     by the pulse of an observer that pulses by itself - must have every non-wiring block around it (two blocks all around, and a piston's whole push
  *     line) built already.</li>
- * <li><b>TNT is placed last of all, and only where nothing could power it</b> ({@link #tntNote}); without {@code /sb start confirm-tnt} it is not
+ * <li><b>TNT is placed last of all, and only where nothing could power it</b> ({@link #tntNote}); without {@code /lipri start confirm-tnt} it is not
  *     placed at all.</li>
  * </ol>
  *

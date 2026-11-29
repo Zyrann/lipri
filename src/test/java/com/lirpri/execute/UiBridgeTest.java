@@ -20,7 +20,7 @@ class UiBridgeTest {
     void ordinaryReasonsJustStartWithACapital() {
         assertEquals("You took damage (health 20.0 -> 17.0)", UiBridge.friendly("you took damage (health 20.0 -> 17.0)"));
         assertEquals("Game menu open", UiBridge.friendly("game menu open"));
-        assertEquals("Lirpri menu open", UiBridge.friendly("Lirpri menu open"));
+        assertEquals("Lipri menu open", UiBridge.friendly("Lipri menu open"));
         assertEquals("You paused it", UiBridge.friendly("you paused it"));
     }
 

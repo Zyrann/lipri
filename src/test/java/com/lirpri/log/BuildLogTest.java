@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BuildLogTest {
@@ -21,37 +22,56 @@ class BuildLogTest {
     Path tmp;
 
     private BuildLog newLog(List<String> mirror) {
-        return new BuildLog(new LirpriFiles(tmp.resolve("Lirpri")), mirror::add);
+        return new BuildLog(new LirpriFiles(tmp.resolve("Lipri")), mirror::add);
     }
 
     @Test
     void gameLogsUseTheLirpriDirectory() throws IOException {
-        LirpriFiles files = LirpriFiles.forGameDirectory(tmp, "", message -> { });
-        assertEquals(tmp.resolve("Lirpri").resolve("logs"), files.logsDir());
+        LirpriFiles files = LirpriFiles.forGameDirectory(tmp, "");
+        assertEquals(tmp.resolve("Lipri").resolve("logs"), files.logsDir());
         assertFalse(Files.exists(tmp.resolve("oldermod")));
     }
 
     @Test
-    void existingGameDataMovesWithTheFolder() throws IOException {
+    void existingGameDataIsCopiedOnce() throws IOException {
         Path oldDir = Files.createDirectory(tmp.resolve("oldermod"));
         Path oldFilters = Files.createDirectory(oldDir.resolve("filters"));
         Files.writeString(oldFilters.resolve("example.json"), "stored rule");
 
-        Path newDir = LirpriFiles.forGameDirectory(tmp, "oldermod", message -> { }).dataDir();
+        Path newDir = LirpriFiles.forGameDirectory(tmp, "oldermod").dataDir();
 
-        assertEquals(tmp.resolve("Lirpri"), newDir);
+        assertEquals(tmp.resolve("Lipri"), newDir);
         assertEquals("stored rule", Files.readString(newDir.resolve("filters/example.json")));
-        assertFalse(Files.exists(oldDir));
+        assertEquals("stored rule", Files.readString(oldFilters.resolve("example.json")));
+        Files.writeString(oldFilters.resolve("example.json"), "later revision");
+        assertEquals(newDir, LirpriFiles.forGameDirectory(tmp, "oldermod").dataDir());
+        assertEquals("stored rule", Files.readString(newDir.resolve("filters/example.json")));
+    }
+
+    @Test
+    void aFailedCopyCanBeRetriedBeforeTheNewDirectoryIsCreated() throws IOException {
+        Path legacy = Files.createDirectory(tmp.resolve("oldermod"));
+        Files.writeString(legacy.resolve("progress.json"), "stored progress");
+        LirpriFiles files = LirpriFiles.forGameDirectory(tmp, "oldermod");
+        Path held = Files.move(legacy, tmp.resolve("held"));
+
+        assertThrows(IOException.class, files::logsDir);
+        assertFalse(Files.exists(tmp.resolve("Lipri")));
+
+        Files.move(held, legacy);
+        assertEquals(tmp.resolve("Lipri/logs"), files.logsDir());
+        assertEquals("stored progress", Files.readString(files.dataDir().resolve("progress.json")));
+        assertEquals("stored progress", Files.readString(legacy.resolve("progress.json")));
     }
 
     @Test
     void existingLirpriDataIsNeverOverwrittenByLegacyData() throws IOException {
         Path oldDir = Files.createDirectory(tmp.resolve("oldermod"));
-        Path newDir = Files.createDirectory(tmp.resolve("Lirpri"));
+        Path newDir = Files.createDirectory(tmp.resolve("Lipri"));
         Files.writeString(oldDir.resolve("progress.json"), "old progress");
         Files.writeString(newDir.resolve("progress.json"), "new progress");
 
-        assertEquals(newDir, LirpriFiles.forGameDirectory(tmp, "oldermod", message -> { }).dataDir());
+        assertEquals(newDir, LirpriFiles.forGameDirectory(tmp, "oldermod").dataDir());
         assertEquals("old progress", Files.readString(oldDir.resolve("progress.json")));
         assertEquals("new progress", Files.readString(newDir.resolve("progress.json")));
     }
@@ -61,11 +81,11 @@ class BuildLogTest {
         BuildLog log = newLog(new ArrayList<>());
         Path file = log.beginSession("unit test", List.of("Minecraft 1.21.1", "Litematica: present"));
         assertNotNull(file);
-        assertEquals(tmp.resolve("Lirpri").resolve("logs"), file.getParent());
+        assertEquals(tmp.resolve("Lipri").resolve("logs"), file.getParent());
         assertTrue(file.getFileName().toString().matches("build-\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}(-\\d+)?\\.log"), file.getFileName().toString());
 
         String text = Files.readString(file);
-        assertTrue(text.contains("Lirpri build log"));
+        assertTrue(text.contains("Lipri build log"));
         assertTrue(text.contains("Reason: unit test"));
         assertTrue(text.contains("Minecraft 1.21.1"));
         assertTrue(text.contains("Litematica: present"));

@@ -189,7 +189,7 @@ public final class Restocker {
     /**
      * What the sources hold, split by where it is: {@code shulkers} = inside the shulker boxes in the inventory (the item stack carries the contents: the client
      * knows without opening one), {@code containers} = what the marked / nearby containers held when the builder last looked inside. This is the ONE place that
-     * answers "what is in my storage": the screen, the HUDs, {@code /sb materials} and the builder's own start check all read it (through
+     * answers "what is in my storage": the screen, the HUDs, {@code /lipri materials} and the builder's own start check all read it (through
      * {@link com.lirpri.materials.MaterialStock}), so they cannot disagree.
      */
     public record Held(Map<Item, Integer> shulkers, Map<Item, Integer> containers) {
@@ -278,7 +278,7 @@ public final class Restocker {
         if (route.isEmpty()) {
             if (soon.isEmpty()) return Decision.NONE;
             return new Decision(Kind.PROBLEM, lacking + " will run out within the next " + settings.restockLookahead() + " steps and no container is known to hold it"
-                + (cands.isEmpty() ? " (nothing to take from: mark a chest with /sb source add, turn on use-nearby-containers, or carry a shulker box)" : " (the containers looked into do not have it)"), null);
+                + (cands.isEmpty() ? " (nothing to take from: mark a chest with /lipri source add, turn on use-nearby-containers, or carry a shulker box)" : " (the containers looked into do not have it)"), null);
         }
         if (lastNoRoom) {
             // The last trip found what is needed and had no room to take it. Room made since (a stack used up, the owner took something out): try again. Otherwise carry on

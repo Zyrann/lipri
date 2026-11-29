@@ -65,7 +65,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * DEV ONLY (never in the released jar). Stage 3 + 4 end-to-end builds in a SURVIVAL flat world: every scenario is a real Litematica
- * placement, built with {@code /sb start} by the real executor (item selection, sneaking, smooth rotation, clicks through the game's
+ * placement, built with {@code /lipri start} by the real executor (item selection, sneaking, smooth rotation, clicks through the game's
  * interaction manager, pillar jumps, legit mining of scaffold, server verification) - and, since Stage 4, the player WALKS: he starts
  * 21 blocks from the build on rough ground (1-block and 2-block steps up, a 2-block drop, a trench to walk around, lava and water
  * to avoid, tall grass; see {@link TerrainCourse}) and the walker takes him to every standing spot with the real movement keys. The
@@ -76,7 +76,7 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>Extra checks: follow-up clicks computed from the actual state (a repeater already at delay 2 must end at 4 with exactly the
  * missing clicks), a restart in the middle of a pillar (stop + start), the player being PUSHED off his pillar mid-build (the walker
- * must recover by itself), and {@code /sb start} while standing on top of the half-built owner's farm (it must continue without
+ * must recover by itself), and {@code /lipri start} while standing on top of the half-built owner's farm (it must continue without
  * asking anyone to come down). The farm is built in the FAST and in the CAREFUL profile; the report lists ticks per block and time.
  */
 final class BuildSelfTest {
@@ -273,7 +273,7 @@ final class BuildSelfTest {
         // Task C: the same farm with the player's filters typed as commands - every cobblestone becomes stone, the bamboo is left out
         Scenario filtered = farm("owner's farm with filters (cobblestone becomes stone, bamboo ignored)", "farm-filters");
         if (filtered != null) scenarios.add(filtered);
-        // the same farm again: the player is stopped on top of the half-built farm and /sb start must continue by itself
+        // the same farm again: the player is stopped on top of the half-built farm and /lipri start must continue by itself
         Scenario onTop = farm("owner's farm, restarted while standing on top of the half-built farm", "farm-restart");
         if (onTop != null) scenarios.add(onTop);
         // ... and once more with the plan from up there REJECTED on purpose: the walker must take him down by itself, then the build goes on
@@ -802,9 +802,9 @@ final class BuildSelfTest {
             Map.of(support, stone, repeater, delayOne), null, 20 * 240, "hang-followup");
     }
 
-    /** The same hall; the game is left and entered again when about half of it stands, and the owner types /sb resume. */
+    /** The same hall; the game is left and entered again when about half of it stands, and the owner types /lipri resume. */
     private static Scenario relogHall() {
-        return new Scenario("relog in the middle of a build (leave the world, enter it again, /sb resume)", new BlockPos(100, Y0, 1660), hallBlocks(), Map.of(), null, 20 * 600, "relog-hall");
+        return new Scenario("relog in the middle of a build (leave the world, enter it again, /lipri resume)", new BlockPos(100, Y0, 1660), hallBlocks(), Map.of(), null, 20 * 600, "relog-hall");
     }
 
     /** The hill (Clear area) scenario; the relog comes after the first block of terrain was mined. */
@@ -1057,8 +1057,8 @@ final class BuildSelfTest {
                 if ("repair-stock".equals(sc.special)) check(sc.name + ": no spare dispenser was supplied",
                     com.lirpri.materials.InventoryCounter.count(mc.player).getOrDefault(Items.DISPENSER, 0) == 0,
                     "the wrong-facing block must supply the replacement item");
-                if (sc.fromFile() && !remote) dispatch("sb export"); // the planner JSON of the real file (Lirpri/export/<placement>.json)
-                dispatch("sb start");
+                if (sc.fromFile() && !remote) dispatch("lipri export"); // the planner JSON of the real file (Lirpri/export/<placement>.json)
+                dispatch("lipri start");
                 go(St.RUN);
             }
             case RUN -> run(mc, sc);
@@ -1260,14 +1260,14 @@ final class BuildSelfTest {
         if (("water-pool-pause".equals(sc.special) || "water-pool-restart".equals(sc.special)) && !poolPaused && s.mode() == BuildSession.Mode.RUNNING
             && s.waterPoolOwnedBlocks() >= 2 && s.buildingWaterPool()) {
             poolPaused = true;
-            dispatch("water-pool-restart".equals(sc.special) ? "sb stop" : "sb pause");
+            dispatch("water-pool-restart".equals(sc.special) ? "lipri stop" : "lipri pause");
             resumeAtTick = stTicks + 20;
             return;
         }
         if ("water-pool-restart".equals(sc.special) && poolPaused && resumeAtTick > 0 && s.mode() == BuildSession.Mode.STOPPED) {
             if (stTicks >= resumeAtTick) {
                 resumeAtTick = 0;
-                dispatch("sb start");
+                dispatch("lipri start");
             }
             return;
         }
@@ -1307,7 +1307,7 @@ final class BuildSelfTest {
                     check(sc.name + ": seal confirmation screenshot saved", UiShots.capture(mc, shots, "screen_confirm_fluid_seal",
                         (int) mc.getWindow().getScaleFactor()) != null, shots.toAbsolutePath().toString());
                     mc.setScreen(null);
-                    dispatch("sb seal confirm");
+                    dispatch("lipri seal confirm");
                     return;
                 }
                 if (BuildSession.menuHoldsBuild()) return; // the Lirpri screen is open: it paused the build and resumes it when it closes (the interface probe)
@@ -1321,12 +1321,12 @@ final class BuildSelfTest {
                 if (resumeAtTick > 0) {
                     if (stTicks >= resumeAtTick) {
                         resumeAtTick = 0;
-                        dispatch("sb resume");
+                        dispatch("lipri resume");
                     }
                     return;
                 }
                 if (com.lirpri.execute.ScreenWords.isScreenReason(s.reason()) && menuResumes < 5) {
-                    // the player's part: close the menu (Esc) and type /sb resume - the pause itself is the safety rule working
+                    // the player's part: close the menu (Esc) and type /lipri resume - the pause itself is the safety rule working
                     menuResumes++;
                     Lirpri.LOG.info("SELFTEST {}: paused because '{}': closing the screen and resuming", sc.name, s.reason());
                     mc.setScreen(null);
@@ -1335,7 +1335,7 @@ final class BuildSelfTest {
                 }
                 // Stage 4: the build never asks the player to do anything (walk, come down...). Any other pause is a failure.
                 check(sc.name + ": no unexpected pause", false, s.reason());
-                dispatch("sb stop");
+                dispatch("lipri stop");
                 go(St.CHECK);
                 return;
             }
@@ -1344,7 +1344,7 @@ final class BuildSelfTest {
         }
         if (stTicks > sc.timeoutTicks) {
             check(sc.name + ": finished in time", false, "still " + s.mode() + " after " + stTicks / 20 + " s: " + s.waitingMessage());
-            dispatch("sb stop");
+            dispatch("lipri stop");
             go(St.CHECK);
             return;
         }
@@ -1573,7 +1573,7 @@ final class BuildSelfTest {
             }
             case D_ITEM_BACK -> {
                 if (s.mode() == BuildSession.Mode.RUNNING && s.awaitingItemText() == null && disruptTicks > 5) {
-                    check(sc.name + ": the build went on by itself when the item was back (nobody typed /sb resume)", true, "resumed " + disruptTicks + " ticks after the item came back");
+                    check(sc.name + ": the build went on by itself when the item was back (nobody typed /lipri resume)", true, "resumed " + disruptTicks + " ticks after the item came back");
                     disruptStage = D_FINISHED;
                 }
             }
@@ -1590,8 +1590,8 @@ final class BuildSelfTest {
     private boolean specialDisruptPaused(MinecraftClient mc, BuildSession s, Scenario sc) {
         if (disruptStage == D_ITEM_BACK) {
             if (++disruptTicks > 20 * 60) {
-                check(sc.name + ": the build went on by itself when the item was back (nobody typed /sb resume)", false, "still paused " + s.reason() + " 60 s after the item came back");
-                dispatch("sb resume");
+                check(sc.name + ": the build went on by itself when the item was back (nobody typed /lipri resume)", false, "still paused " + s.reason() + " 60 s after the item came back");
+                dispatch("lipri resume");
                 disruptStage = D_FINISHED;
             }
             return true;
@@ -1602,7 +1602,7 @@ final class BuildSelfTest {
             // inventory is one short, the build waits for it (exactly what it must do) and goes on by itself when the item has arrived.
             if (++disruptTicks > 20 * 45) {
                 check(sc.name + ": the build went on by itself when the missing item arrived", false, "still waiting after 45 s: " + text);
-                dispatch("sb resume");
+                dispatch("lipri resume");
                 disruptStage = D_FINISHED;
             }
             return true;
@@ -1628,7 +1628,7 @@ final class BuildSelfTest {
         return true;
     }
 
-    // ================================================================== Stage 6: relog (leave the world, enter it again, /sb resume)
+    // ================================================================== Stage 6: relog (leave the world, enter it again, /lipri resume)
 
     /** Is it time to leave the world? The moment is chosen per scenario so that the thing being tested is in the middle of its work. */
     private boolean relogDue(MinecraftClient mc, BuildSession s, Scenario sc) {
@@ -1715,7 +1715,7 @@ final class BuildSelfTest {
             case WORLD -> {
                 if (relogTicks < 100) return;
                 // Litematica forgets the in-memory placement of the harness with the world; the owner's placement comes back by itself from his file. Here it is
-                // placed again, then the owner types /sb resume.
+                // placed again, then the owner types /lipri resume.
                 placeSchematic(sc);
                 relog = Relog.SETTLE;
                 relogTicks = 0;
@@ -1726,10 +1726,10 @@ final class BuildSelfTest {
                     check(sc.name + ": back in the world, the same session is still there and paused", s == relogSessionBefore && s.mode() == BuildSession.Mode.PAUSED, s.mode() + ": " + s.reason());
                     check(sc.name + ": the scaffold of this build is still standing and still known", s.temps().size() == relogTempsBefore,
                         s.temps().size() + " known now, " + relogTempsBefore + " before");
-                    dispatch("sb resume");
+                    dispatch("lipri resume");
                     relog = Relog.NONE;
                     relogDone = true;
-                    Lirpri.LOG.info("SELFTEST relog: back in the world, /sb resume typed");
+                    Lirpri.LOG.info("SELFTEST relog: back in the world, /lipri resume typed");
                 }
             }
             default -> {
@@ -1743,8 +1743,8 @@ final class BuildSelfTest {
             restarted = true;
             Lirpri.LOG.info("SELFTEST tower: stop + start in the middle of the pillar ({} scaffold blocks)", s.temps().size());
             int temps = s.temps().size();
-            dispatch("sb stop");
-            dispatch("sb start");
+            dispatch("lipri stop");
+            dispatch("lipri start");
             BuildSession fresh = BuildSession.current();
             check("tower: after stop + start the saved scaffold list is loaded", fresh != s && fresh.temps().size() == temps,
                 fresh.temps().size() + " of " + temps + " scaffold blocks known");
@@ -1778,9 +1778,9 @@ final class BuildSelfTest {
                 mc.player.getBlockPos().toShortString(), a[1], s.temps().size(), forceDescent ? ", the plan from up here is rejected on purpose" : "");
             onTopY = mc.player.getY();
             descentLogBefore = countLog("DESCENT");
-            dispatch("sb stop");
+            dispatch("lipri stop");
             if (forceDescent) BuildSession.testRejectPlanFromHigh = true;
-            dispatch("sb start");
+            dispatch("lipri start");
         }
     }
 
@@ -2039,7 +2039,7 @@ final class BuildSelfTest {
                 s == null ? "no session" : s.mode() + " " + s.reason());
             check(name + ": no machine fired", firings.isEmpty(), firings.toString());
             if (placement != null) DataManager.getSchematicPlacementManager().removeSchematicPlacement(placement);
-            if (s != null && s.isBusy()) dispatch("sb stop");
+            if (s != null && s.isBusy()) dispatch("lipri stop");
             return;
         }
         if ("underwater-manual".equals(sc.special)) {
@@ -2055,7 +2055,7 @@ final class BuildSelfTest {
             RestockScenarios.check(this, mc, sc, s, targets, restockFreed);
             RestockScenarios.after(sc);
             if (placement != null) DataManager.getSchematicPlacementManager().removeSchematicPlacement(placement);
-            if (s != null && s.isBusy()) dispatch("sb stop");
+            if (s != null && s.isBusy()) dispatch("lipri stop");
             return;
         }
         check(name + ": build finished (mode DONE)", s != null && s.mode() == BuildSession.Mode.DONE, s == null ? "no session" : s.mode() + " " + s.reason());
@@ -2165,7 +2165,7 @@ final class BuildSelfTest {
         }
         check(name + ": every temporary block removed", s != null && s.temps().isEmpty() && leftover == 0,
             "session list " + (s == null ? "?" : s.temps().size()) + ", stray dirt/grass " + leftover + (leftoverAt.isEmpty() ? "" : " " + leftoverAt));
-        if (menuResumes > 0) report.add(name + ": a screen opened during the build " + menuResumes + " time(s): the build paused, the harness closed it and typed /sb resume");
+        if (menuResumes > 0) report.add(name + ": a screen opened during the build " + menuResumes + " time(s): the build paused, the harness closed it and typed /lipri resume");
         ClientPlayerEntity p = mc.player;
         BlockPos under = BlockPos.ofFloored(p.getX(), p.getY() - 0.01, p.getZ());
         boolean ground = p.isOnGround() && (s == null || !s.temps().contains(under));
@@ -2261,6 +2261,20 @@ final class BuildSelfTest {
                 || state.getBlock() instanceof DispenserBlock || state.getBlock() instanceof CrafterBlock).count();
             check(name + ": every machine was observed through the last placement", machinesWatched == expectedMachines && expectedMachines > 0,
                 machinesWatched + " of " + expectedMachines + " machines");
+            List<BlockPos> poweredLevers = targets.entrySet().stream()
+                .filter(e -> e.getValue().isOf(Blocks.LEVER) && e.getValue().get(Properties.POWERED))
+                .map(Map.Entry::getKey).toList();
+            List<BlockPos> inactiveLevers = poweredLevers.stream().filter(pos -> {
+                BlockState live = mc.world.getBlockState(pos);
+                return !live.isOf(Blocks.LEVER) || !live.get(Properties.POWERED);
+            }).toList();
+            check(name + ": the schematic's powered levers are on", !poweredLevers.isEmpty() && inactiveLevers.isEmpty(),
+                (poweredLevers.size() - inactiveLevers.size()) + "/" + poweredLevers.size() + " on; missing or off " + inactiveLevers);
+            List<BlockPos> heads = targets.entrySet().stream()
+                .filter(e -> e.getValue().isOf(Blocks.PISTON_HEAD)).map(Map.Entry::getKey).toList();
+            List<BlockPos> missingHeads = heads.stream().filter(pos -> !mc.world.getBlockState(pos).isOf(Blocks.PISTON_HEAD)).toList();
+            check(name + ": the schematic's piston heads are present", !heads.isEmpty() && missingHeads.isEmpty(),
+                (heads.size() - missingHeads.size()) + "/" + heads.size() + " present; missing " + missingHeads);
             check(name + ": dirt never ran out while elevated", lowestElevatedDirt > 0 && lowestElevatedDirt < Integer.MAX_VALUE,
                 lowestElevatedDirt == Integer.MAX_VALUE ? "no elevated ticks sampled" : "minimum " + lowestElevatedDirt + " dirt");
             String installed = "MINE minecraft:oak_trapdoor[facing=south,half=top,open=true,powered=false,waterlogged=false] at 105, -38, 6008";
@@ -2303,7 +2317,7 @@ final class BuildSelfTest {
             for (String r : s.finalReport()) Lirpri.LOG.info("SELFTEST BUILD   {}", r);
         }
         if (placement != null) DataManager.getSchematicPlacementManager().removeSchematicPlacement(placement);
-        if (s != null && s.isBusy()) dispatch("sb stop");
+        if (s != null && s.isBusy()) dispatch("lipri stop");
     }
 
     // ================================================================== Stage 5: the survival-illegal list
@@ -2440,8 +2454,8 @@ final class BuildSelfTest {
 
     /** The player types the two rules, the way the owner would (the commands read the placement Litematica shows). */
     private void typeFilters() {
-        dispatch("sb replace minecraft:cobblestone minecraft:stone confirm");
-        dispatch("sb ignore add minecraft:bamboo");
+        dispatch("lipri replace minecraft:cobblestone minecraft:stone confirm");
+        dispatch("lipri ignore add minecraft:bamboo");
         try {
             filtersName = FilteredTargets.schematicName(com.lirpri.schematic.LitematicaReader.read(com.lirpri.schematic.PlacementChoice.SELECTED_OR_ALL));
         } catch (Exception e) {
@@ -2471,7 +2485,7 @@ final class BuildSelfTest {
         String name = sc.name;
         try {
             FilterRules saved = FilterStore.load(FilteredTargets.filtersDir(), filtersName);
-            check(name + ": the rules were saved for this schematic (Lirpri/filters/" + FilterStore.fileSafe(filtersName) + ".json)",
+            check(name + ": the rules were saved for this schematic (Lipri/filters/" + FilterStore.fileSafe(filtersName) + ".json)",
                 saved.ignoresBlock("minecraft:bamboo") && "minecraft:stone".equals(saved.replacementFor("minecraft:cobblestone")), saved.toJson(filtersName).replace('\n', ' '));
         } catch (Exception e) {
             check(name + ": the rules were saved for this schematic", false, e.toString());

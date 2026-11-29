@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * "Never lose a shulker" (Stage 7): every shulker box the builder takes out of the inventory and puts into the world to open it is written here BEFORE it is
  * placed and crossed out only when it is back in the inventory. If the game is closed or crashes in between, the file still says where it stands: the next
- * {@code /sb start} walks there and picks it up first, and {@code /sb source list} shows it. Saved per world next to the sources file.
+ * {@code /lipri start} walks there and picks it up first, and {@code /lipri source list} shows it. Saved per world next to the sources file.
  */
 public final class ShulkerLedger {
     /** A shulker box of the builder that stands in the world: where, what kind of box (its item id), when it was placed. */
@@ -66,7 +66,7 @@ public final class ShulkerLedger {
                 return;
             }
             Files.createDirectories(f.getParent());
-            StringBuilder b = new StringBuilder("{\n\"format\": \"lirpri-shulkers\",\n\"version\": 1,\n\"note\": \"shulker boxes Lirpri placed to open them and has not picked up again\",\n\"placed\": [");
+            StringBuilder b = new StringBuilder("{\n\"format\": \"lirpri-shulkers\",\n\"version\": 1,\n\"note\": \"shulker boxes Lipri placed to open them and has not picked up again\",\n\"placed\": [");
             for (int i = 0; i < entries.size(); i++) {
                 Entry e = entries.get(i);
                 b.append(i == 0 ? "\n  " : ",\n  ").append("{\"dim\": ");

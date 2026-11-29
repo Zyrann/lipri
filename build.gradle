@@ -33,7 +33,7 @@ loom {
         // Its files go to run-selftest/ (so run/ stays clean).
         selftest {
             client()
-            configName = "Lirpri self test"
+            configName = "Lipri self test"
             runDir "run-selftest"
             property "lirpri.selftest", "true"
             // EVERY test run, visible or not: the window never takes the focus and the game never grabs the mouse (dev-only mixins, LESSONS.md S6-20)
@@ -64,7 +64,7 @@ loom {
             // -Pui=shots: the interface run (UI.md): every screen, the HUD and the toasts are shown from sample data at each window size
             // and GUI scale and saved as screenshots in docs/screenshots (use it with -Pvisible=true so the window has its normal size)
             property "lirpri.ui", (project.findProperty("ui") ?: "").toString()
-            property "lirpri.shotdir", file("docs/screenshots").absolutePath
+            property "lirpri.shotdir", file(project.findProperty("shotDir") ?: "docs/screenshots").absolutePath
             // QUIET by default (the owner works on the same PC): a tiny, unfocused, background window (WindowQuietMixin) and the lowest
             // settings (dev/QuietMode.java). Normal CPU priority on purpose - see QuietMode's own class comment for why (2026-09-27:
             // below-normal made Windows defer this process's own timers for minutes at a time, even at ~10% system load).
@@ -80,7 +80,7 @@ loom {
         // SBTester, builds the test scenarios there (with the one, careful, way of moving) and exits. Files go to run-servertest/.
         servertest {
             client()
-            configName = "Lirpri server test"
+            configName = "Lipri server test"
             runDir "run-servertest"
             property "lirpri.servertest", "true"
             property "lirpri.nofocus", "true" // (see runSelftest)
@@ -200,7 +200,7 @@ tasks.named("check") { dependsOn("verifyTestDisplayOptions") }
 
 tasks.matching { it.name == "runSelftest" || it.name == "runServertest" }.configureEach { task ->
     def selftest = task.name == "runSelftest"
-    def result = file((selftest ? "run-selftest" : "run-servertest") + "/Lirpri/" + (selftest ? "selftest" : "servertest") + "-result.txt")
+    def result = file((selftest ? "run-selftest" : "run-servertest") + "/Lipri/" + (selftest ? "selftest" : "servertest") + "-result.txt")
     def header = selftest ? "SELFTEST" : "SERVERTEST"
     doFirst {
         writeTestOptions(file(selftest ? "run-selftest" : "run-servertest"),
@@ -250,7 +250,7 @@ dependencies {
     modImplementation "maven.modrinth:malilib:${project.malilib_modrinth_version}"
 
     // Coexistence check only (MIGRATION.md section 4): `gradlew runSelftest -PextraMod=<path to a mod jar> -Ponly=observer` puts that one jar on the dev game's
-    // RUNTIME classpath, so Lirpri can be started next to another mod and the log read. Never a compile dependency, never in the release jar.
+    // RUNTIME classpath, so Lipri can be started next to another mod and the log read. Never a compile dependency, never in the release jar.
     if (project.hasProperty("extraMod")) {
         modLocalRuntime files(project.property("extraMod").toString())
     }
@@ -370,7 +370,7 @@ tasks.register("verifyDevMixinsExcluded") {
 tasks.named("check") { dependsOn "verifyDevMixinsExcluded" }
 
 // ---------------------------------------------------------------------------------------------
-// verifyNoMeteor: Lirpri is a standalone Fabric mod (needs only Fabric API + Litematica + MaLiLib; MIGRATION.md). This fails the build if ANY class
+// verifyNoMeteor: Lipri is a standalone Fabric mod (needs only Fabric API + Litematica + MaLiLib; MIGRATION.md). This fails the build if ANY class
 // we compile (the game classes AND the dev harness) or the remapped release jar still refers to a Meteor Client or Baritone class / package, and if the
 // mod metadata or a mixin config names either of them as a dependency. It reads the real class files (every name a class uses is in its constant pool, as
 // "meteordevelopment/..." in descriptors and "meteordevelopment.meteorclient..." in a Class.forName string), so a leftover import, a fully-qualified name or a
@@ -378,7 +378,7 @@ tasks.named("check") { dependsOn "verifyDevMixinsExcluded" }
 // ---------------------------------------------------------------------------------------------
 tasks.register("verifyNoMeteor") {
     group = "verification"
-    description = "Fails if any Lirpri class, the release jar, fabric.mod.json or a mixin config refers to Meteor Client or Baritone."
+    description = "Fails if any Lipri class, the release jar, fabric.mod.json or a mixin config refers to Meteor Client or Baritone."
     dependsOn "classes", "processResources", "remapJar"
     doLast {
         def forbidden = ["meteordevelopment", "baritone"]
@@ -414,9 +414,9 @@ tasks.register("verifyNoMeteor") {
             }
         }
         if (!found.isEmpty()) {
-            throw new GradleException("Lirpri must not use Meteor Client or Baritone any more, but found:" + System.lineSeparator() + "  " + found.unique().join(System.lineSeparator() + "  "))
+            throw new GradleException("Lipri must not use Meteor Client or Baritone any more, but found:" + System.lineSeparator() + "  " + found.unique().join(System.lineSeparator() + "  "))
         }
-        logger.lifecycle("verifyNoMeteor: no class, resource, mixin config or mod metadata of Lirpri refers to Meteor Client or Baritone.")
+        logger.lifecycle("verifyNoMeteor: no class, resource, mixin config or mod metadata of Lipri refers to Meteor Client or Baritone.")
     }
 }
 tasks.named("check") { dependsOn "verifyNoMeteor" }
@@ -447,7 +447,7 @@ tasks.named("processResources") {
 
 tasks.register("deployToPrism") {
     group = "lirpri"
-    description = "Builds the mod and copies ONLY the Lirpri jar into the Prism 1.21.1 instance mods folder (replacing older Lirpri jars)."
+    description = "Builds the mod and copies ONLY the Lipri jar into the Prism 1.21.1 instance mods folder (replacing older Lipri jars)."
     dependsOn "build", "verifyDevMixinsExcluded", "verifyNoMeteor"
 
     doLast {
@@ -484,12 +484,12 @@ tasks.register("deployToPrism") {
             throw new GradleException("Could not copy the new jar to ${target}." + closeGameMessage, e)
         }
         logger.lifecycle("Deployed ${newJar.name} to ${modsDir}")
-        logger.lifecycle("Lirpri requires Fabric API, Litematica and MaLiLib.")
+        logger.lifecycle("Lipri requires Fabric API, Litematica and MaLiLib.")
     }
 }
 
 // ---------------------------------------------------------------------------------------------
-// planFile: plan a schematic that was exported in game with ".sb export" and check the plan.
+// planFile: plan a schematic that was exported in game with "/lipri export" and check the plan.
 //
 //   gradlew planFile -Pfile=C:\path\to\export.json
 //   optional: -PoutDir=some\folder   (default: build\plans)   -PmaxMillis=120000
@@ -508,7 +508,7 @@ tasks.register("planFile", JavaExec) {
     mainClass = "com.lirpri.planner.io.PlanFileMain"
     doFirst {
         if (!project.hasProperty("file")) {
-            throw new GradleException("Tell me which file to plan, for example:  gradlew planFile -Pfile=%APPDATA%/PrismLauncher/instances/1.21.1/minecraft/Lirpri/export/myfarm.json")
+            throw new GradleException("Tell me which file to plan, for example:  gradlew planFile -Pfile=%APPDATA%/PrismLauncher/instances/1.21.1/minecraft/Lipri/export/myfarm.json")
         }
         def a = [project.property("file").toString(), project.findProperty("outDir")?.toString() ?: "build/plans"]
         if (project.hasProperty("maxMillis")) a << project.property("maxMillis").toString()

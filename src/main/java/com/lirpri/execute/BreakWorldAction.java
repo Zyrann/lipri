@@ -196,7 +196,7 @@ final class BreakWorldAction extends Action {
                 if (r == Hands.Result.MISSING && c.state(pos).isToolRequired()) {
                     return Status.fail("UNSUPPORTED", "no tool in the inventory can mine " + PlanReport.stateText(c.state(pos)) + " at " + pos.toShortString()
                         + " (every suitable tool is down to its last " + DURABILITY_RESERVE + " uses, or none is carried): report it and get / repair a tool, "
-                        + "then /sb resume");
+                        + "then /lipri resume");
                 }
                 if (r == Hands.Result.READY || r == Hands.Result.MISSING) phase = Phase.SOLVE;
                 return Status.RUNNING;

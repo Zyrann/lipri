@@ -1,4 +1,4 @@
-# Lirpri movement (Stage 4) - how the player walks by himself
+# Lipri movement (Stage 4) - how the player walks by himself
 
 The player is taken to every standing spot of the plan by the addon itself, with the game's normal inputs only: the movement keys
 (forward / back / left / right, jump, sprint, sneak) pressed through the real key bindings, and the view turned like a mouse. Nothing
@@ -70,7 +70,7 @@ client walks by.
 
 ## 4. Before planning: the approach
 
-Farther than 14 blocks (horizontally) from the build, `/sb start` first WALKS to a spot within 5 blocks of the build, then plans from
+Farther than 14 blocks (horizontally) from the build, `/lipri start` first WALKS to a spot within 5 blocks of the build, then plans from
 there. (The trek - a one-way drop, a trench, water - is not part of the planning problem; planning from far away made the whole build
 "unreachable" because the plan requires that the player can always get back to where the plan started.) The own walker does the whole way (there is no Baritone integration any more: removed in the standalone migration, MIGRATION.md).
 
@@ -114,7 +114,7 @@ and to the final report (`LEFT LYING`). Never chased for ever (6 walks per item)
 
 ## 8. Coming down from high up
 
-`/sb start` (or a re-plan) can begin with the player high above the ground: on top of the half-built build, or on this build's own
+`/lipri start` (or a re-plan) can begin with the player high above the ground: on top of the half-built build, or on this build's own
 scaffold. The planner accepts such a start (PLANNER.md: home = the lower of the floor under his scaffold column and the lowest real walking
 area). If a plan from up there still fails the independent check, the player is never asked to come down: `Walker.goDown` takes him down
 by walking only (steps, one-block jumps, drops of at most 3 - the known safe way, the same graph as everywhere); if there is no such way
@@ -167,7 +167,7 @@ teleports to the start of each scenario, never the builds.
 
 ## 11. Smoothness: how the camera and the walking are moved (Stage 4 smoothness pass)
 
-**Measure first.** The setting `movement-trace` (self-test: always on) writes `Lirpri\logs\trace-<time>.csv`: a row for every rendered
+**Measure first.** The setting `movement-trace` (self-test: always on) writes `Lipri\logs\trace-<time>.csv`: a row for every rendered
 frame (camera yaw / pitch, player position, frame time, partial tick, the entity's yaw and previous yaw), every tick (keys, position, velocity,
 yaw and previous yaw, waypoint and steering point, server corrections), every movement packet sent, and events (jump with its reason, route,
 re-route, stuck, correction). `python tools\analyze_trace.py <file>` turns it into numbers; `--compare before.json after.json` prints both.
@@ -232,7 +232,7 @@ After the change there is one movement style (section 5) and these are the numbe
 
 Note on the 632 deg/s / 10.3 degree / 3 overshoots in the Grim brewer trace: they are one 0.3 s stretch at step 14 in which the view swung 107 degrees while the
 aim curve the head had planned only wanted 16 degrees. The head noticed that the view was not where it had put it in EVERY frame of that stretch (it re-planned from
-the real view each time), so something other than Lirpri was turning it - most likely the real mouse of whoever sat at the machine.
+the real view each time), so something other than Lipri was turning it - most likely the real mouse of whoever sat at the machine.
 The trace now marks such moments (`OUTSIDE-MOVE`, and the analyzer counts them: `B_outside_moves`, `B_speed_max_deg_s_excluding_outside_moves`), so the next one can
 be told at a glance. Without that stretch the same trace peaks at 270.2 deg/s.
 
@@ -302,11 +302,11 @@ is walking between stands and what the blocks force.
 
 ```
 gradlew runSelftest -Ponly=farm+full,brewer                 the two real builds (movement-trace is on in the self-test)
-python tools\analyze_trace.py <run-selftest\Lirpri\logs\trace-....csv>            all numbers of one build
+python tools\analyze_trace.py <run-selftest\Lipri\logs\trace-....csv>            all numbers of one build
 python tools\analyze_trace.py --json out.json <trace>  and  --compare before.json after.json
 ```
 `tools\baseline\before-taskB-*.json` and `after-taskB-*.json` are the numbers of the table above. In Prism: switch `movement-trace` on in the module's Build
-settings, build, and send `Lirpri\logs\trace-<time>.csv`.
+settings, build, and send `Lipri\logs\trace-<time>.csv`.
 
 ## 13. Speed pass (2026-09-28): the owner found the careful movement "insane slow"
 
@@ -404,7 +404,7 @@ always satisfies it (`BreakMath`, `BreakMathTest`), and `MiningFlow.tooSoonToFin
 2. **Pillar down is at the floor**: the look at the top of the block under the feet prefers a ray that goes on into the block below (`ClickSolver.topFaceDown`), so the cooldown also runs during the fall: 9 ticks per block (it was 19).
 3. **No waiting for the server's answer**: the next step starts at once, the answer is checked while it goes on (`ExecContext.pendingBreaks`); a block that comes back is a re-plan.
 4. **Pick up once per pillar**, with a real detour measure; an item far out of the way is given up at once (it was 38.8 % of the whole cleanup).
-5. **Fastest scaffold block and tool** by the break delta incl. Efficiency (`BreakEstimate`, `ScaffoldChoice`), shown in `/sb materials` with its ticks per block.
+5. **Fastest scaffold block and tool** by the break delta incl. Efficiency (`BreakEstimate`, `ScaffoldChoice`), shown in `/lipri materials` with its ticks per block.
 6. **Order**: standing on a pillar that goes on below - pillar it down (cheaper than walking off: measured); otherwise the break needing least walking, nearest scaffold top first (`Fallbacks.cleanupTemps`).
 7. The same overlap (cooldown burned while turning, deferred server answer, no VERIFY / PICKUP phase) in `BreakWorldAction` (wrong blocks, clear phase).
 8. **Real-time guards for the anti-cheat** (found by the first Grim run, LESSONS.md SP3-9): GrimAC's `FastBreak` measures the REAL time from the packet that finishes a block to the packet that starts the next (vanilla: 6 ticks = 300 ms) and flags when starts keep coming under 275 ms. The overlap had let a start come 5 ticks (250 ms) after the finish, one flag, the server put the block back. Now the cooldown burn makes no call in the tick that finished the block, and the start call waits until 290 ms of real time have passed (`MiningFlow.tooSoonToStart`; it never waits when the ticks are on time), the stop call until 0.4 of a tick under the vanilla break time (`BreakMath.minProgressNanos`). Cost: about 8 ticks on the tower of 10 (86 -> 94), nothing measurable on the farm.

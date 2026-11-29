@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Where the builder may take materials from (Stage 7): the containers the owner MARKED ({@code /sb source add}, saved per world), the chests, barrels and shulker
+ * Where the builder may take materials from (Stage 7): the containers the owner MARKED ({@code /lipri source add}, saved per world), the chests, barrels and shulker
  * boxes NEAR the player when the setting "use-nearby-containers" is on, and (the executor's business, not listed here) the shulker boxes in the inventory.
  *
  * <p>What a container holds is only known from the inside: the client is never told (LESSONS.md S5-18). So this book REMEMBERS what the builder saw when it last
@@ -99,7 +99,7 @@ public final class SourceBook {
 
     // ------------------------------------------------------------------------------------------------ marking
 
-    /** What {@code /sb source add} came to. */
+    /** What {@code /lipri source add} came to. */
     public enum AddResult { ADDED, ALREADY, NOT_A_CONTAINER, PART_OF_SCHEMATIC }
 
     public synchronized AddResult add(MinecraftClient mc, BlockPos pos, Set<BlockPos> schematicCells) {
@@ -202,7 +202,7 @@ public final class SourceBook {
             ContainerKind kind = ContainerKind.of(mc.world.getBlockState(pos));
             if (kind == null) {
                 // an unloaded chunk reads as air: a marked container far away is still a source (what the file says it is); a loaded cell that holds no container
-                // any more is gone (/sb source list says so)
+                // any more is gone (/lipri source list says so)
                 if (mc.world.getChunkManager().isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)) continue;
                 kind = ContainerKind.ofId(m.kind());
                 if (kind == null) continue;

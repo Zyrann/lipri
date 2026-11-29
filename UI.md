@@ -1,13 +1,13 @@
-# UI.md - the Lirpri interface: look, rules and how to add to it
+# UI.md - the Lipri interface: look, rules and how to add to it
 
 Interface Part 2 adds Tweaks, Problems and Presets; the A+B design rules below still apply.
 
-Every screen, HUD panel and toast of Lirpri follows the rules below. **Read this file before writing any interface code** (Part 2 and
+Every screen, HUD panel and toast of Lipri follows the rules below. **Read this file before writing any interface code** (Part 2 and
 Part 3 of the interface work, and every later prompt that adds a tab, a widget or a notice). The rules are the written form of `ui/draw/Pal.java`,
 `ui/draw/Px.java`, `ui/core/Layouts.java` and the widgets in `ui/widgets/`: change them together or not at all.
 
 The interface only LOOKS and CLICKS. It never changes what the builder does: it reads `UiModel` (a picture of the placement, the world, the
-inventory, the marked chests and the running `BuildSession`) and calls the same functions the `/sb` commands call. The one call into a running build is
+inventory, the marked chests and the running `BuildSession`) and calls the same functions the `/lipri` commands call. The one call into a running build is
 "pause while the screen is open, resume when it closes" (`BuildSession.pauseForMenu / resumeAfterMenu`).
 
 ## 0. How we got here (do not repeat it)
@@ -111,7 +111,7 @@ pulsing, no sweeping lights, no sliding tabs. A step is capped at 0.1 s (`UiCloc
 
 | Thing | Class | Notes |
 |---|---|---|
-| The screen | `LirpriScreen` | flat veil over the game, the panel, sidebar (tabs, and at its bottom the hint "J or Esc closes" / "the build is paused while this is open"); opens with the key from Controls (category "Lirpri", default **J**: B is taken by Xaero's Minimap), or `/sb gui` |
+| The screen | `LirpriScreen` | flat veil over the game, the panel, sidebar (tabs, and at its bottom the hint "J or Esc closes" / "the build is paused while this is open"); opens with the key from Controls (category "Lipri", default **J**: B is taken by Xaero's Minimap), or `/lipri gui` |
 | Dashboard | `DashboardTab` | state-dependent buttons: Start / Pause + Stop / Resume + Stop / Try again + Stop / Build again |
 | Materials | `MaterialsTab` | grid of slots, search, 3 sorts, "Mark looked-at chest as source", the marked chests with a remove x each, the scaffold line |
 | Settings | `SettingsTab` (+ `HudLayoutMode`) | every setting of `SbConfig` in sections (General, Filters, Debug render, Planner, Clearing, Build, Restocking, Interface, HUD) as flat rows: label left (brighter when not at the default), control right - a switch (On / Off), a slider with a value box (click the value to type; the slider covers the usual range, the typed value the whole allowed one), a drop-down for a choice, a swatch with "#RRGGBB", a button that opens a list page (block lists and replace rules: entries with a remove x, an add box, matching block ids to click). The tooltip says what a setting does and its default; right-click puts one setting back; search box; "Reset all" (two clicks); footer button **Edit HUD layout**. Saved in `config/lirpri.json` (`SbConfig`) when it changes and when the screen closes |
@@ -123,7 +123,7 @@ pulsing, no sweeping lights, no sliding tabs. A step is capped at 0.1 s (`UiCloc
 | Progress panel | `BuildHud` | name, %, bar, blocks, time left (or "paused") |
 | Info panel | `InfoHud` + `model/InfoText` | what it does / why it waits / what it did last ("Game menu open" + "Was: placing Observer"), then the items it is short of (left out while the collect list is on the screen: a fact is said once) |
 | Collect list | `CollectHud` + `core/CollectList` | "Show on HUD" / key **K**: the items short EVERYWHERE (not in the inventory, not in a shulker box carried, not in a known chest) with icon, name, how many; follows the live count, ticks items off (a 7 x 6 pixel tick drawn from pixels), says so with a toast and hides itself 2.5 s after the last one |
-| Toasts | `UiHooks` + `ToastView` (the HUD pass) | top right BELOW the HUD stack, or beside it (on its left) when less than 56 GUI px are left under it (`HudLayout.toastSpot`; gliding when the stack moves), at most 3, newest on top, a coloured stripe at the left, up to 3 lines of detail in whole words, 4 s; also drawn above the Lirpri screen |
+| Toasts | `UiHooks` + `ToastView` (the HUD pass) | top right BELOW the HUD stack, or beside it (on its left) when less than 56 GUI px are left under it (`HudLayout.toastSpot`; gliding when the stack moves), at most 3, newest on top, a coloured stripe at the left, up to 3 lines of detail in whole words, 4 s; also drawn above the Lipri screen |
 | Sounds | `UiHooks` | vanilla button click, note-block chime (finished), bass (problem); quiet; module settings `sounds`, `sound-volume` |
 
 ## 8. Adding to the interface
@@ -135,15 +135,15 @@ pulsing, no sweeping lights, no sliding tabs. A step is capped at 0.1 s (`UiCloc
   `ui/Chat` only (`Chat.say` also puts it in the events list, `Chat.chatOnly` when a toast already told it): by default NOTHING is written to the chat (module setting
   `chat-messages`: OFF / ERRORS / ALL); the answer to a typed command (`Chat.asReply`) is always written.
 * **Words (the 2026-10-03 rules):** never a class name or a code - a screen that paused the build is named with `execute/ScreenWords` ("game menu open", "inventory open",
-  "Lirpri menu open", matched with `instanceof`, because the owner's game has intermediary class names); **a fact is said once** - the state word ("Paused") belongs
+  "Lipri menu open", matched with `instanceof`, because the owner's game has intermediary class names); **a fact is said once** - the state word ("Paused") belongs
   to the progress panel and the Dashboard header, so the info panel / Dashboard say the REASON and the last real action, never "Doing: Paused"; a toast's detail is written
   to fit 3 lines (about 85 characters) and the events list wraps an event to whole lines or leaves it out - it is never cut in the middle of a sentence.
 * **A number on the screen:** add it to `BuildView` / `UiModel`; a widget never reads the session or the world itself.
 * **A setting:** add it to `config/SbConfig` (a group, a name, a default, a range, one sentence of description: the SETTINGS tab shows it by itself, and `SettingsContractTest` lists the names) and read it through `UiConfig` (or `SbConfig.get().x.get()`); the "Interface" and "HUD" groups hold the interface ones.
 * **Something on the HUD:** a panel is a `HudPlacements.Id` plus a case in `HudStack.contentFor`; where it sits is `HudPlacements` and the layout mode edits it with no further code.
-* Every feature must also be usable by clicks; the `/sb` commands keep working.
+* Every feature must also be usable by clicks; the `/lipri` commands keep working.
 
-Stage 8 fluid approval uses the Dashboard's primary button: **Confirm seal** (or **Seal** in a narrow window). While approval is pending, the table becomes a scrollable **Outside seal** list with every proposed coordinate and block type from `UiModel.sealCells()`; hovering one row shows its full text. The paused reason also names the proposal. The button calls the same action as `/sb seal confirm`; Resume does not approve permanent blocks. The `seal-fluid-leaks-outside-the-build` setting defaults to ASK, with OFF and AUTO alternatives. Pending seal data is read with the model snapshot, never by querying the world during drawing.
+Stage 8 fluid approval uses the Dashboard's primary button: **Confirm seal** (or **Seal** in a narrow window). While approval is pending, the table becomes a scrollable **Outside seal** list with every proposed coordinate and block type from `UiModel.sealCells()`; hovering one row shows its full text. The paused reason also names the proposal. The button calls the same action as `/lipri seal confirm`; Resume does not approve permanent blocks. The `seal-fluid-leaks-outside-the-build` setting defaults to ASK, with OFF and AUTO alternatives. Pending seal data is read with the model snapshot, never by querying the world during drawing.
 
 ## 9. Performance rules
 
@@ -176,7 +176,7 @@ Stage 8 fluid approval uses the Dashboard's primary button: **Confirm seal** (or
 * History remains a placeholder (Part 3).
 * The vanilla font has one bold weight and no real ellipsis character: cut text ends in "...".
 * The screenshot run checks the size and GUI scale of each picture, not WHICH screen is on it. In one pass two pictures at 1920x1080 / scale 2 showed another menu
-  and an empty world instead of the Lirpri screen (a key press reached the window while the machine was in use); the next pass was right. After every pass:
+  and an empty world instead of the Lipri screen (a key press reached the window while the machine was in use); the next pass was right. After every pass:
   open the pictures and look - the first pass after a change is never evidence by itself (LESSONS.md R84).
 
 ## Interface Part 2: filter and file contracts

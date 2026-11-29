@@ -20,7 +20,7 @@ public record Toast(Kind kind, String title, String detail, List<Object> icons) 
         PROBLEM("Problem found", EventFeed.Mood.BAD, ""),
         FINISHED("Build finished", EventFeed.Mood.GOOD, "Build finished: "),
         COLLECTED("All collected", EventFeed.Mood.GOOD, ""),
-        INFO("Lirpri", EventFeed.Mood.INFO, "");
+        INFO("Lipri", EventFeed.Mood.INFO, "");
 
         public final String defaultTitle;
         public final EventFeed.Mood mood;

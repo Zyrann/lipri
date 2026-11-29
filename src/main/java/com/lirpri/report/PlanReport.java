@@ -18,7 +18,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Text for {@code /sb plan}: the short summary shown in chat / log and the full {@code targets-<timestamp>.txt} file. */
+/** Text for {@code /lipri plan}: the short summary shown in chat / log and the full {@code targets-<timestamp>.txt} file. */
 public final class PlanReport {
     private PlanReport() {
     }
@@ -75,7 +75,7 @@ public final class PlanReport {
         Files.createDirectories(dir);
         Path file = com.lirpri.log.LirpriFiles.uniqueFile(dir, "targets", ".txt");
         try (Writer out = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-            out.write("# Lirpri target blocks\n");
+            out.write("# Lipri target blocks\n");
             out.write("# written: " + HEADER_STAMP.format(LocalDateTime.now()) + "\n");
             for (PlacementInfo placement : targets.placements()) {
                 out.write("# placement: " + placement.describe() + "\n");

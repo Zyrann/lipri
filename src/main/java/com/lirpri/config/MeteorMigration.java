@@ -59,12 +59,12 @@ final class MeteorMigration {
         try {
             if (Files.isRegularFile(modules) && migrateModule(cfg, read(modules))) from.append("meteor-client/modules.nbt");
         } catch (IOException | RuntimeException e) {
-            Lirpri.LOG.warn("Lirpri: could not read your old Meteor settings ({}): {}", modules, e.toString());
+            Lirpri.LOG.warn("Lipri: could not read your old Meteor settings ({}): {}", modules, e.toString());
         }
         try {
             if (Files.isRegularFile(hud) && migrateHud(cfg, read(hud), gameDir)) from.append(from.length() > 0 ? " + " : "").append("meteor-client/hud.nbt");
         } catch (IOException | RuntimeException e) {
-            Lirpri.LOG.warn("Lirpri: could not read your old Meteor HUD layout ({}): {}", hud, e.toString());
+            Lirpri.LOG.warn("Lipri: could not read your old Meteor HUD layout ({}): {}", hud, e.toString());
         }
         return from.length() == 0 ? null : from.toString();
     }
@@ -281,9 +281,13 @@ final class MeteorMigration {
     }
 
     private static Path oldUiPreferences(Path gameDir) {
-        Path moved = gameDir.resolve(LirpriFiles.DATA_FOLDER).resolve("ui.properties");
-        String previous = StorageFormat.previousId();
-        return previous.isEmpty() || Files.isRegularFile(moved) ? moved : gameDir.resolve(previous).resolve("ui.properties");
+        Path current = gameDir.resolve(LirpriFiles.DATA_FOLDER).resolve("ui.properties");
+        if (Files.isRegularFile(current)) return current;
+        for (Path directory : LirpriFiles.legacyDirectories(gameDir, StorageFormat.previousId())) {
+            Path candidate = directory.resolve("ui.properties");
+            if (Files.isRegularFile(candidate)) return candidate;
+        }
+        return current;
     }
 
     private static int guiScale() {

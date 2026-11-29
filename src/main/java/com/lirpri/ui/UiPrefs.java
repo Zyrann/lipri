@@ -45,7 +45,7 @@ public final class UiPrefs {
             Path f = file();
             Files.createDirectories(f.getParent());
             try (OutputStream out = Files.newOutputStream(f)) {
-                load().store(out, "Lirpri interface preferences");
+                load().store(out, "Lipri interface preferences");
             }
         } catch (IOException e) {
             Lirpri.LOG.warn("Could not write the interface preferences: {}", e.getMessage());

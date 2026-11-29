@@ -178,7 +178,7 @@ public final class HudPanels {
             a.bar.draw(p, dt, x + 6, y + 17, w - 12, v.fraction());
             return;
         }
-        p.text(p.fit(v.name().isEmpty() ? "Lirpri" : v.name(), w - 12 - p.widthBold(pct) - 10), x + 6, y + 6, Pal.TXT, false);
+        p.text(p.fit(v.name().isEmpty() ? "Lipri" : v.name(), w - 12 - p.widthBold(pct) - 10), x + 6, y + 6, Pal.TXT, false);
         p.boldRight(pct, x + w - 6, y + 6, Pal.TXT, false);
         a.bar.draw(p, dt, x + 6, y + 17, w - 12, v.fraction());
         int ly = y + 17 + Bar.HEIGHT + 4;

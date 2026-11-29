@@ -184,7 +184,7 @@ class WatchTest {
         assertTrue(light.todo().contains("Light block of level 15"), light.todo());
         String water = LeftItem.todoFor("minecraft:oak_trapdoor[open=true,waterlogged=true]", "FLUID_ESCAPE", "water would escape to: 102,-58,705");
         assertTrue(water.contains("water bucket"), water);
-        assertTrue(LeftItem.todoFor("minecraft:tnt", "UNSAFE_REDSTONE", "TNT: /sb start confirm-tnt").contains("confirm-tnt"));
+        assertTrue(LeftItem.todoFor("minecraft:tnt", "UNSAFE_REDSTONE", "TNT: /lipri start confirm-tnt").contains("confirm-tnt"));
         assertTrue(LeftItem.todoFor("minecraft:stone", "UNREACHABLE", "x").contains("by hand"));
         assertEquals("light", LeftItem.idOf("minecraft:light[level=15]"));
         assertEquals("stone", LeftItem.idOf("stone"));

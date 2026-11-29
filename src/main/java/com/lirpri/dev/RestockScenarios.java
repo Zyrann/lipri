@@ -53,7 +53,7 @@ final class RestockScenarios {
 
     private static final int Y0 = -60;
 
-    /** One container: kind, where (dx, dz from the scenario origin), marked by the owner (/sb source add) or only found as a nearby container. */
+    /** One container: kind, where (dx, dz from the scenario origin), marked by the owner (/lipri source add) or only found as a nearby container. */
     record Box(String kind, int dx, int dz, boolean mark) {
     }
 

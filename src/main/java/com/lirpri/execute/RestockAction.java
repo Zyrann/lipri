@@ -212,7 +212,7 @@ final class RestockAction extends Action {
             case STAND -> {
                 if (ContainerKind.of(c.state(cur.pos())) == null) {
                     return skipStop(c.mc.world.getChunkManager().isChunkLoaded(cur.pos().getX() >> 4, cur.pos().getZ() >> 4)
-                        ? "there is no container there any more" : "it is farther than the world the game has loaded: walk closer (or raise the render distance), then /sb resume");
+                        ? "there is no container there any more" : "it is farther than the world the game has loaded: walk closer (or raise the render distance), then /lipri resume");
                 }
                 BlockPos partner = ContainerKind.partnerOf(c.mc.world, cur.pos());
                 stand = RestockSpots.standFor(c, cur.pos(), partner);
@@ -619,7 +619,7 @@ final class RestockAction extends Action {
 
     /** The shulker box cannot be picked up again: the trip ends and the build stops with the exact place. NEVER silent. */
     private Status stopForShulker(String message) {
-        problem = message + ". It was written to the ledger (Lirpri/sources/*-shulkers.json); /sb source list shows it.";
+        problem = message + ". It was written to the ledger (Lipri/sources/*-shulkers.json); /lipri source list shows it.";
         return Status.fail("RESTOCK_STOP", problem);
     }
 

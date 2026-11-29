@@ -99,7 +99,7 @@ public final class Corrections {
             Lirpri.buildLog().warn(line + " | this is a bug: a player at a keyboard is never corrected");
             MoveTrace.note(line);
         } else {
-            Lirpri.LOG.info("[Lirpri] {}", line);
+            Lirpri.LOG.info("[Lipri] {}", line);
         }
     }
 

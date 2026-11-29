@@ -39,7 +39,7 @@ MaterialStock remains the inventory truth. WaterSupplyPolicy changes the require
 
 `seal-fluid-leaks-outside-the-build` has OFF, ASK (default) and AUTO choices. Planning proposes permanent solid cells at the first outside boundary exit, then rechecks the sealed finished structure. Existing outside blocks are not replaced. An inside leak that remains after sealing is FLUID_ESCAPE.
 
-ASK shows the coordinates and block types in the Dashboard's scrollable Outside seal list and the pending-build reason. Nothing is built until the owner clicks Confirm seal or types `/sb seal confirm`. Resume alone does not grant approval. AUTO adds the proposed cells directly to the initial plan. Permanent seals are kept; they are not temporary scaffold.
+ASK shows the coordinates and block types in the Dashboard's scrollable Outside seal list and the pending-build reason. Nothing is built until the owner clicks Confirm seal or types `/lipri seal confirm`. Resume alone does not grant approval. AUTO adds the proposed cells directly to the initial plan. Permanent seals are kept; they are not temporary scaffold.
 
 ## Test in Prism
 
@@ -50,7 +50,7 @@ Set-Location 'D:\Tools\lipriv2'
 .\gradlew.bat deployToPrism --no-daemon '-Dorg.gradle.jvmargs=-Xmx512m -XX:ActiveProcessorCount=2' --max-workers=1
 ```
 
-In Prism, select the1.21.1 instance, choose Edit > Mods, and disable the other builder addon (for example Smart Printer Addon); two builder addons may conflict. Keep Fabric API, Litematica, MaLiLib and Lirpri enabled. Launch the instance and use a disposable survival test world. Load and place Bone Bottem with Litematica, open Lirpri with J, and start from the Dashboard. Expected Bone result:425/425 exact, all six source blocks and generated flow present, final lever/torch placed, and every placed scaffold removed. Watch mining start only after the crosshair reaches its block; dropped scaffold items need not be collected. For NEW AUTO BREWER, leave the outside-seal setting at ASK, start, inspect the proposed cell list and click Confirm seal. Expected accepted brewer result is62/62 with the permanent seal kept. Never remove a real-world containing wall to reproduce the test.
+In Prism, select the1.21.1 instance, choose Edit > Mods, and disable the other builder addon (for example Smart Printer Addon); two builder addons may conflict. Keep Fabric API, Litematica, MaLiLib and Lipri enabled. Launch the instance and use a disposable survival test world. Load and place Bone Bottem with Litematica, open Lipri with J, and start from the Dashboard. Expected Bone result:425/425 exact, all six source blocks and generated flow present, final lever/torch placed, and every placed scaffold removed. Watch mining start only after the crosshair reaches its block; dropped scaffold items need not be collected. For NEW AUTO BREWER, leave the outside-seal setting at ASK, start, inspect the proposed cell list and click Confirm seal. Expected accepted brewer result is62/62 with the permanent seal kept. Never remove a real-world containing wall to reproduce the test.
 
 ## Earlier investigation evidence (historical)
 

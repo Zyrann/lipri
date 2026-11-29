@@ -9,7 +9,7 @@ import net.minecraft.client.MinecraftClient;
 import java.util.Locale;
 
 /**
- * What every {@code /sb} command handler needs: the game, the three kinds of reply line, and the Brigadier helpers (MIGRATION.md section 2.2; it replaced what Meteor's
+ * What every {@code /lipri} command handler needs: the game, the three kinds of reply line, and the Brigadier helpers (MIGRATION.md section 2.2; it replaced what Meteor's
  * {@code Command} base class gave). A reply is written to the chat whatever the setting "chat-messages" says: somebody typed the command and asked.
  */
 abstract class CommandOut {

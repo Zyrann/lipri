@@ -1,9 +1,9 @@
 <#
-Lirpri local test server (Stage 4)
+Lipri local test server (Stage 4)
 ========================================
 Sets up a Paper 1.21.1 server on this PC with the GrimAC anti-cheat plugin. GrimAC is used here as a CHECKER: it knows the vanilla rules
-for movement, turning and reaching. If it reports something while Lirpri builds, then Lirpri did something a normal
-player cannot do, and that is a bug to fix in Lirpri.
+for movement, turning and reaching. If it reports something while Lipri builds, then Lipri did something a normal
+player cannot do, and that is a bug to fix in Lipri.
 
 How to run it (plain steps):
   1. Open PowerShell in the project folder (D:\Tools\lipriv2).
@@ -28,7 +28,7 @@ param([switch]$Force, [string]$Op = '')
 
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$ua = 'Lirpri-testserver-setup/1.0 (local development)'
+$ua = 'Lipri-testserver-setup/1.0 (local development)'
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $server = Join-Path $root 'server'
@@ -98,13 +98,13 @@ if ($needGrim) {
 Write-Host "GrimAC $($grim.version_number) ($($grimFile.filename), $($grimFile.size) bytes, published $($grim.date_published.Substring(0,10))) is ready."
 
 # ---------------------------------------------------------------------------------------------------------------- EULA, properties
-Write-Utf8NoBom (Join-Path $server 'eula.txt') "# Accepted by running Lirpri's testserver\setup.ps1 (https://aka.ms/MinecraftEULA)`r`neula=true`r`n"
+Write-Utf8NoBom (Join-Path $server 'eula.txt') "# Accepted by running Lipri's testserver\setup.ps1 (https://aka.ms/MinecraftEULA)`r`neula=true`r`n"
 
 $propsPath = Join-Path $server 'server.properties'
 if ($Force -or -not (Test-Path $propsPath)) {
     $props = @'
-# Lirpri test server: a flat survival world on this PC, to check that Lirpri plays by the vanilla rules.
-motd=Lirpri test server (Paper 1.21.1 + GrimAC)
+# Lipri test server: a flat survival world on this PC, to check that Lipri plays by the vanilla rules.
+motd=Lipri test server (Paper 1.21.1 + GrimAC)
 server-port=25565
 online-mode=false
 enforce-secure-profile=false
@@ -160,7 +160,7 @@ if (Test-Path $grimCfgSource) {
 # ---------------------------------------------------------------------------------------------------------------- start.ps1, versions.txt
 $jarName = $paperDl.name
 $start = @"
-# Starts the Lirpri test server (Paper 1.21.1 + GrimAC). Stop it by typing  stop  in this window.
+# Starts the Lipri test server (Paper 1.21.1 + GrimAC). Stop it by typing  stop  in this window.
 `$here = Split-Path -Parent `$MyInvocation.MyCommand.Path
 Set-Location (Join-Path `$here 'server')
 Write-Host 'Starting the test server. Join it from Minecraft 1.21.1 (Multiplayer -> Direct Connection -> localhost).'

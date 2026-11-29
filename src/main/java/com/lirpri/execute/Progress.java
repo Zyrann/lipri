@@ -18,7 +18,7 @@ import java.util.Map;
  * ({@code PlanJob.key}: which blocks where). It holds only facts about the WORLD that cannot be read back from it: which blocks are
  * this build's own temporary scaffold (so they are removed, and nothing else is ever broken) and (Stage 6) the temporary pits that are still
  * open (a hole dug for the build that a relog or a restart interrupted: "x,y,z,block" - it is filled again at the end). The step index is written for the
- * owner to read but never used: {@code /sb resume} always re-reads the world and plans again.
+ * owner to read but never used: {@code /lipri resume} always re-reads the world and plans again.
  */
 public record Progress(String key, String name, List<BlockPos> temps, int stepsDone, String status, List<String> pits) {
 

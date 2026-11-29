@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The owner's first real schematic (iron farm, exported with /sb export) as a regression suite. The block states come from the
- * file; the rules are re-derived from them with the CURRENT {@link BlockRulesMapper}, exactly as a fresh /sb export would (the
+ * The owner's first real schematic (iron farm, exported with /lipri export) as a regression suite. The block states come from the
+ * file; the rules are re-derived from them with the CURRENT {@link BlockRulesMapper}, exactly as a fresh /lipri export would (the
  * file itself was written before the observer rule was corrected). Floating variants shift the TARGETS (not the terrain) up.
  */
 class RealFarmTest {
@@ -155,7 +155,7 @@ class RealFarmTest {
     }
 
     /**
-     * The owner's fresh export of the farm (153 blocks, rules from the current mapper, saved as it came from /sb export): the efficiency
+     * The owner's fresh export of the farm (153 blocks, rules from the current mapper, saved as it came from /lipri export): the efficiency
      * acceptance of the Stage 2 efficiency pass. Correct first (every block, independent check OK), then little work for the player.
      */
     @Test
@@ -178,7 +178,7 @@ class RealFarmTest {
 
     @Test
     void writesTheRemappedFixtureForPlanFile() throws IOException {
-        // what a fresh /sb export of the farm writes now (rules from the current mapper): used for the planFile run in the stage report
+        // what a fresh /lipri export of the farm writes now (rules from the current mapper): used for the planFile run in the stage report
         Files.createDirectories(Path.of("build/plans"));
         Files.writeString(Path.of("build/plans/farm_grounded-remapped.json"), PlanInputFile.write(load(0)));
         assertTrue(Files.size(Path.of("build/plans/farm_grounded-remapped.json")) > 1000);

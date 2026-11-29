@@ -31,7 +31,7 @@ public final class EditedSchematic {
         if(origin==null) origin=lo;
         BlockPos offset=lo.subtract(origin);
         area.addSubRegionBox(new Box(offset,hi.subtract(origin),"edited"),true);
-        LitematicaSchematic schematic = LitematicaSchematic.createEmptySchematic(area, "Lirpri");
+        LitematicaSchematic schematic = LitematicaSchematic.createEmptySchematic(area, "Lipri");
         if (schematic == null) throw new IOException("Litematica could not create the edited schematic.");
         var container = schematic.getSubRegionContainer("edited");
         Map<BlockPos, BlockState> expected = new HashMap<>();

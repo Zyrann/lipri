@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Tells Lirpri the world is being LEFT (quit to the title, "disconnect", a kick), while the world and the player still exist: a running build then pauses and
@@ -19,6 +20,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MinecraftClientMixin {
     @Shadow
     public ClientWorld world;
+
+    // Yarn 1.21.1 MinecraftClient#getWindowTitle supplies the title at startup and on world changes.
+    @Inject(method = "getWindowTitle", at = @At("RETURN"), cancellable = true)
+    private void lirpri$title(CallbackInfoReturnable<String> cir) {
+        cir.setReturnValue(cir.getReturnValue() + " | Lipri");
+    }
 
     @Inject(method = "disconnect(Lnet/minecraft/client/gui/screen/Screen;Z)V", at = @At("HEAD"))
     private void lirpri$leaving(Screen screen, boolean transferring, CallbackInfo ci) {

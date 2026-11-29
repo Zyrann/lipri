@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * The ONE count of what the owner has to build with (2026-10-03, after the owner found items inside shulker boxes called "missing"): loose items in the
  * inventory, items inside the shulker boxes carried (read from the item stacks' container data: the client knows them, no screen is needed), and what the
- * marked / nearby containers held when the builder last looked inside. The Dashboard's "Short on" table, the Materials tab, the HUDs, {@code /sb materials}
+ * marked / nearby containers held when the builder last looked inside. The Dashboard's "Short on" table, the Materials tab, the HUDs, {@code /lipri materials}
  * and the builder's own start check ({@code BuildSession.missingMaterials}) all read this class, so a number can never differ between them.
  *
  * <p>The sources follow the same rules as the builder's trips ({@link Restocker}): shulker boxes count only while the setting "use-shulkers-in-inventory" is

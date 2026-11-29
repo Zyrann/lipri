@@ -17,15 +17,15 @@ public final class Lirpri {
     }
 
     public static final String MOD_ID = StorageFormat.ID;
-    public static final Logger LOG = LoggerFactory.getLogger("Lirpri");
+    public static final Logger LOG = LoggerFactory.getLogger("Lipri");
 
     private static LirpriFiles files;
     private static BuildLog buildLog;
 
-    /** {@code <game dir>/Lirpri/...} */
+    /** {@code <game dir>/Lipri/...} */
     public static synchronized LirpriFiles files() {
         if (files == null) {
-            files = LirpriFiles.forGameDirectory(FabricLoader.getInstance().getGameDir(), StorageFormat.previousId(), LOG::warn);
+            files = LirpriFiles.forGameDirectory(FabricLoader.getInstance().getGameDir(), StorageFormat.previousId());
         }
         return files;
     }
@@ -49,7 +49,7 @@ public final class Lirpri {
     /** Lines describing the environment; written at the top of every build log so a pasted log is self-explanatory. */
     public static List<String> environmentLines() {
         List<String> lines = new ArrayList<>();
-        lines.add("Lirpri " + modVersion(MOD_ID));
+        lines.add("Lipri " + modVersion(MOD_ID));
         lines.add("Minecraft " + modVersion("minecraft") + ", Fabric Loader " + modVersion("fabricloader")
             + ", Fabric API " + modVersion("fabric-api"));
         lines.add("Litematica " + modVersion("litematica") + ", MaLiLib " + modVersion("malilib"));

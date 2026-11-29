@@ -46,7 +46,7 @@ public final class UiEvents {
     }
 
     /**
-     * The events list line of a toast: one sentence. A plain information toast is titled "Lirpri" (the sender, not part of the words), a toast whose detail says it
+     * The events list line of a toast: one sentence. A plain information toast is titled "Lipri" (the sender, not part of the words), a toast whose detail says it
      * all adds nothing, the others put their kind in front ("Paused: game menu open") and the detail continues in lower case.
      */
     public static String feedLine(Toast toast) {

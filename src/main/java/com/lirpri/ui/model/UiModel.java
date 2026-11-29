@@ -317,7 +317,7 @@ public final class UiModel {
     }
 
     /**
-     * The one shared count ({@link MaterialStock}, the same call {@code /sb materials} and the builder's start check make): loose items, items inside the shulker boxes
+     * The one shared count ({@link MaterialStock}, the same call {@code /lipri materials} and the builder's start check make): loose items, items inside the shulker boxes
      * carried (read from the item stacks), what the marked / nearby containers held when last seen. The containers follow the builder's own rules (never the
      * schematic's own, ...), so the same rule set is given: the placement's cells and box.
      */

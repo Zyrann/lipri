@@ -36,7 +36,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * {@code /sb ...} - the client command (Fabric API {@code fabric-command-api-v2}: the line is handled on the client and never sent to the server; tab completion
+ * {@code /lipri ...} - the client command (Fabric API {@code fabric-command-api-v2}: the line is handled on the client and never sent to the server; tab completion
  * comes from the Brigadier tree below).
  *
  * {@code plan} (read the placement and plan the whole build in the background), {@code materials} (with the scaffold blocks the
@@ -47,9 +47,9 @@ public class LirpriCommand extends CommandOut {
     private static final int MAX_CHAT_MATERIAL_LINES = 40;
     private static final int MAX_CHAT_MANUAL_LINES = 10;
 
-    /** Registers {@code /sb} (called when the game builds the client command dispatcher). */
+    /** Registers {@code /lipri} (called when the game builds the client command dispatcher). */
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        LiteralArgumentBuilder<FabricClientCommandSource> root = literal("sb");
+        LiteralArgumentBuilder<FabricClientCommandSource> root = literal("lipri");
         new LirpriCommand().build(root);
         dispatcher.register(root);
     }
@@ -118,28 +118,28 @@ public class LirpriCommand extends CommandOut {
             });
             return SINGLE_SUCCESS;
         }));
-        FilterCommands.attach(builder, this); // /sb ignore ... and /sb replace ...
-        SourceCommands.attach(builder, this); // /sb source ... (Stage 7)
+        FilterCommands.attach(builder, this); // /lipri ignore ... and /lipri replace ...
+        SourceCommands.attach(builder, this); // /lipri source ... (Stage 7)
     }
 
-    // ------------------------------------------------------------------------------------------------ /sb
+    // ------------------------------------------------------------------------------------------------ /lipri
 
     private void help() {
-        info("Lirpri: press the key set in Controls (default J) or type /sb gui to open the screen - everything below can be done there with clicks.");
-        info("/sb start - plan from the real world, check materials, then build (/sb pause / /sb resume / /sb stop / /sb step = one step)");
-        info("/sb start confirm-tnt - the same, and TNT blocks of the schematic are built too (last of all, and only where nothing could power them)");
-        info("/sb plan - read the Litematica placement, plan the whole build (in the background) and show how much work it is");
-        info("/sb materials - blocks needed vs what you carry vs what is missing");
-        info("/sb status - versions, Litematica placements");
-        info("/sb left - what the last finished build left for you: coordinates (click to copy), block, reason, what to do (also written to Lirpri/reports/)");
-        info("/sb export - write the placement + the real world around it as a planner file (then: gradlew planFile)");
-        info("/sb ignore add <block> | here | remove | list | clear - blocks the build must leave alone (see /sb ignore)");
-        info("/sb replace <from> <to> [confirm] | remove | list | clear - build another block instead (see /sb replace)");
-        info("/sb source add | remove | list | clear - containers (chest, barrel, ender chest, shulker box) the build takes materials from (see /sb source)");
+        info("Lipri: press the key set in Controls (default J) or type /lipri gui to open the screen - everything below can be done there with clicks.");
+        info("/lipri start - plan from the real world, check materials, then build (/lipri pause / /lipri resume / /lipri stop / /lipri step = one step)");
+        info("/lipri start confirm-tnt - the same, and TNT blocks of the schematic are built too (last of all, and only where nothing could power them)");
+        info("/lipri plan - read the Litematica placement, plan the whole build (in the background) and show how much work it is");
+        info("/lipri materials - blocks needed vs what you carry vs what is missing");
+        info("/lipri status - versions, Litematica placements");
+        info("/lipri left - what the last finished build left for you: coordinates (click to copy), block, reason, what to do (also written to Lipri/reports/)");
+        info("/lipri export - write the placement + the real world around it as a planner file (then: gradlew planFile)");
+        info("/lipri ignore add <block> | here | remove | list | clear - blocks the build must leave alone (see /lipri ignore)");
+        info("/lipri replace <from> <to> [confirm] | remove | list | clear - build another block instead (see /lipri replace)");
+        info("/lipri source add | remove | list | clear - containers (chest, barrel, ender chest, shulker box) the build takes materials from (see /lipri source)");
         info("Switch on debug-render (SETTINGS tab, Debug render) to see outlines of missing / wrong blocks.");
     }
 
-    // ------------------------------------------------------------------------------------------------ /sb status
+    // ------------------------------------------------------------------------------------------------ /lipri status
 
     private void status() {
         for (String line : Lirpri.environmentLines()) info("%s", line);
@@ -155,18 +155,18 @@ public class LirpriCommand extends CommandOut {
         for (String line : BuildSession.statusLines()) info("%s", line);
     }
 
-    // ------------------------------------------------------------------------------------------------ /sb plan
+    // ------------------------------------------------------------------------------------------------ /lipri plan
 
     private void plan() {
         BuildLog log = Lirpri.buildLog();
-        log.beginSession("sb plan", Lirpri.environmentLines());
+        log.beginSession("lipri plan", Lirpri.environmentLines());
 
         TargetSet targets;
         try {
             targets = readTargets(log);
         } catch (SchematicReadException e) {
             error("%s", e.getMessage());
-            log.warn("sb plan: " + e.getMessage());
+            log.warn("lipri plan: " + e.getMessage());
             return;
         }
 
@@ -191,8 +191,8 @@ public class LirpriCommand extends CommandOut {
     }
 
     /**
-     * Plans the placement in the background (see {@link PlanJob}). {@code full}: print the whole result (/sb plan); otherwise only the
-     * scaffold line (/sb materials).
+     * Plans the placement in the background (see {@link PlanJob}). {@code full}: print the whole result (/lipri plan); otherwise only the
+     * scaffold line (/lipri materials).
      */
     private boolean startPlanning(TargetSet targets, boolean full) {
         if (mc.world == null || mc.player == null) return false;
@@ -252,7 +252,7 @@ public class LirpriCommand extends CommandOut {
         info("Every step: %s", r.stepsFile());
     }
 
-    /** "Scaffold blocks: need 24 at the same time ..." for /sb materials. */
+    /** "Scaffold blocks: need 24 at the same time ..." for /lipri materials. */
     private void showScaffold(PlanJob.Result r) {
         SbConfig config = module();
         var restocker = config == null ? null : new com.lirpri.execute.Restocker(mc, config.execSettings());
@@ -316,7 +316,7 @@ public class LirpriCommand extends CommandOut {
         return new ScaffoldReport(out, chosen == null ? Map.of() : Map.of(chosen.block().asItem(), need));
     }
 
-    // ------------------------------------------------------------------------------------------------ /sb export
+    // ------------------------------------------------------------------------------------------------ /lipri export
 
     /**
      * Stage 2 bridge: writes what the planner needs (schematic blocks with rules from real Minecraft data, plus the real blocks around
@@ -324,7 +324,7 @@ public class LirpriCommand extends CommandOut {
      */
     private void export() {
         BuildLog log = Lirpri.buildLog();
-        log.beginSession("sb export", Lirpri.environmentLines());
+        log.beginSession("lipri export", Lirpri.environmentLines());
         if (mc.world == null || mc.player == null) {
             error("You are not in a world.");
             return;
@@ -334,7 +334,7 @@ public class LirpriCommand extends CommandOut {
             targets = readTargets(log);
         } catch (SchematicReadException e) {
             error("%s", e.getMessage());
-            log.warn("sb export: " + e.getMessage());
+            log.warn("lipri export: " + e.getMessage());
             return;
         }
         if (targets.isEmpty()) {
@@ -376,11 +376,11 @@ public class LirpriCommand extends CommandOut {
         }
     }
 
-    // ------------------------------------------------------------------------------------------------ /sb materials
+    // ------------------------------------------------------------------------------------------------ /lipri materials
 
     private void materials() {
         BuildLog log = Lirpri.buildLog();
-        if (log.currentFile() == null) log.beginSession("sb materials", Lirpri.environmentLines());
+        if (log.currentFile() == null) log.beginSession("lipri materials", Lirpri.environmentLines());
 
         if (mc.player == null) {
             error("You are not in a world.");
@@ -391,7 +391,7 @@ public class LirpriCommand extends CommandOut {
             targets = readTargets(log);
         } catch (SchematicReadException e) {
             error("%s", e.getMessage());
-            log.warn("sb materials: " + e.getMessage());
+            log.warn("lipri materials: " + e.getMessage());
             return;
         }
 
@@ -423,7 +423,7 @@ public class LirpriCommand extends CommandOut {
         }
         if (restocker != null) {
             List<String> sources = restocker.describeSources();
-            if (sources.isEmpty()) info("Containers: none used (mark one with /sb source add, turn on use-nearby-containers, or carry a shulker box).");
+            if (sources.isEmpty()) info("Containers: none used (mark one with /lipri source add, turn on use-nearby-containers, or carry a shulker box).");
             else {
                 info("Containers the build takes from:");
                 for (String s : sources) info("  %s", s);
@@ -439,7 +439,7 @@ public class LirpriCommand extends CommandOut {
 
         // the scaffold blocks the plan needs (from the last plan of this placement, or planned now in the background)
         if (planned != null) showScaffold(scaffold.lines());
-        else if (PlanJob.running()) info("Scaffold blocks: a plan is being made right now; run /sb materials again when it is done.");
+        else if (PlanJob.running()) info("Scaffold blocks: a plan is being made right now; run /lipri materials again when it is done.");
         else if (startPlanning(targets, false)) info("Scaffold blocks: planning the build to count them (appears here in a moment)...");
 
         List<String> logLines = new java.util.ArrayList<>(summary);
@@ -471,7 +471,7 @@ public class LirpriCommand extends CommandOut {
     }
 
     /**
-     * The placement with the player's filters applied (/sb ignore / /sb replace). The active filters and how many blocks each one touches
+     * The placement with the player's filters applied (/lipri ignore / /lipri replace). The active filters and how many blocks each one touches
      * are printed first, so a plan or a material list is never a surprise.
      */
     private TargetSet readTargets(BuildLog log) throws SchematicReadException {

@@ -1,7 +1,7 @@
-# Lirpri planner (Stage 2) - how it works, how to test it
+# Lipri planner (Stage 2) - how it works, how to test it
 
 Package `com.lirpri.planner` (zero Minecraft imports; `PlannerPurityTest` scans the sources and fails if one appears).
-The Minecraft-facing part is only `com.lirpri.export` (block state -> `BlockRules`) and the `/sb export` command.
+The Minecraft-facing part is only `com.lirpri.export` (block state -> `BlockRules`) and the `/lipri export` command.
 How every orientation rule follows from the game's code, and the real-placement proof for each: **ORIENTATION.md**.
 
 ## The idea in plain words
@@ -76,7 +76,7 @@ the new block closes its exit), the same block is tried again from a spot that s
 The end-of-plan cleanup checks the same before every pillar-down step. The second-chance pass for MANUAL blocks is repeated after
 each cleanup while it still helps (scaffolding built to rescue one block can stand in the way of the next).
 
-**Cost-based choice** (`PlannerConfig.Efficiency`, also settings of the Lirpri module, group "Planner"). The next 12
+**Cost-based choice** (`PlannerConfig.Efficiency`, also settings of the Lipri module, group "Planner"). The next 12
 candidates of the current phase (in the usual order) are compared by the work each is for the player from where he is now:
 | weight | default | per |
 |---|---|---|
@@ -96,8 +96,8 @@ block, so between two equally cheap pillars the one that opens more wins.
 (a gap left in a wall, the top of a wall) from which he can place it and come back. Without this, two blocks placed from two
 different such gaps looked like they killed each other.
 
-**What the reports show** (`gradlew planFile`, `/sb plan`): temporary steps, scaffold blocks needed (the most in place at once =
-what to carry; `/sb materials` compares it with the scaffold blocks in the inventory), pillar up / down steps, standing-spot changes,
+**What the reports show** (`gradlew planFile`, `/lipri plan`): temporary steps, scaffold blocks needed (the most in place at once =
+what to carry; `/lipri materials` compares it with the scaffold blocks in the inventory), pillar up / down steps, standing-spot changes,
 walking distance, highest spot climbed, scaffold built twice, estimated build time at the default speed.
 
 ## The independent checker (`planner.validate`)
@@ -122,10 +122,10 @@ planner would accept too. Not searched here: helper columns of several blocks, p
   one; prints the average work per structure), and the 51k-block performance test.
 - Speed: a pillar search that failed for a block is not repeated until something near that block changes (the final second-chance
   pass searches everything again); spots that can never give a block's required look are skipped by a cheap box test first.
-- `gradlew planFile -Pfile=<export.json>` plans a file written by `/sb export` and prints stats and the MANUAL list: ROOT problems
+- `gradlew planFile -Pfile=<export.json>` plans a file written by `/lipri export` and prints stats and the MANUAL list: ROOT problems
   first, then "blocked by root #N". It writes `build/plans/plan-<name>.txt` and `plan-<name>-steps.txt` (`-PoutDir=`,
   `-PmaxMillis=` optional). The step list shows the exact player position, sneaking and jumping for every click.
-- `gradlew runSelftest` starts the dev game and checks the in-game code, including `/sb export` -> planner -> validator, and places
+- `gradlew runSelftest` starts the dev game and checks the in-game code, including `/lipri export` -> planner -> validator, and places
   118 orientation cases for real (ORIENTATION.md).
 - File format: see `planner/io/PlanInputFile.java` (JSON: states, interned rules, flat 5-number arrays for targets and world).
 
@@ -138,7 +138,7 @@ planner would accept too. Not searched here: helper columns of several blocks, p
 - The trapdoor is planned only by clicking a side face. Double slabs count as one solid block (two slabs in Stage 3). Chest merging,
   stair corner shapes, rail shapes, door hinges, repeater delay, note tuning and open/closed states are Stage 3 (PlacementSolver).
   Soil for plants is not checked.
-- 58 block kinds with a facing property are not modelled yet; `/sb export` lists them.
+- 58 block kinds with a facing property are not modelled yet; `/lipri export` lists them.
 - Standing on a block edge (the centre beyond the cell, as in sneak-bridging) is not used; positions stay inside the stand cell.
 
 ## Stage 3: building a plan in the real game (`execute`)
@@ -200,7 +200,7 @@ only in ticks where the executor itself mined. Dirt and grass block turn into ea
 each other (reported as NATURAL).
 
 **Resume** after a relog or restart always re-reads the world and plans again; the saved step index is never used. The progress
-file (`Lirpri/progress/<placement>.json`) only holds this build's scaffold positions: nothing else is ever broken.
+file (`Lipri/progress/<placement>.json`) only holds this build's scaffold positions: nothing else is ever broken.
 
 ## Stage 4: what changed in the planner for walking (see MOVEMENT.md for the walker itself)
 
@@ -218,7 +218,7 @@ file (`Lirpri/progress/<placement>.json`) only holds this build's scaffold posit
 - **The plan's exact point can matter to 0.05 blocks.** Steep looks sit on knife edges, so the executor walks to the exact planned point
   (within 0.04) when the click solver finds no click from where the player stands - up to 3 times, before it waits or re-plans.
 - **Approach first.** The plan requires that the player can always get back to where the plan started. A trek to the build (a one-way drop, a
-  trench) is not part of that: `/sb start` walks to within 5 blocks of the build first (farther than 14 blocks), then plans.
+  trench) is not part of that: `/lipri start` walks to within 5 blocks of the build first (farther than 14 blocks), then plans.
 - **A planned click must survive a small error of the eye** (`PlayerModel.EYE_SLACK` = 0.03, `Placer.steady`, rule R19 in LESSONS.md). The
   walker never stands exactly on the planned point (it stops within 0.03 - 0.05), and the executor's own aim check needs a line to clear an
   edge by 0.02. So a click is only planned if, from every corner of a box of 0.03 around the planned eye, the same hit point is still
@@ -385,7 +385,7 @@ written power model; the two agree on 2000 random structures, `RedstoneFuzzTest`
   feed. A ring of observers watching each other (a clock) and an observer watching a growing plant are sources too.
 - Pistons, sticky pistons, dispensers, droppers and crafters never receive power (direct, dust, repeater/comparator, observer pulse, quasi-connectivity)
   while a block within 2 cells (a piston: also its push line) is still to be built. TNT is never placed while anything nearby could power it, goes last,
-  and needs `/sb start confirm-tnt`.
+  and needs `/lipri start confirm-tnt`.
 - If a rule cannot be met the block is left out as `MANUAL(UNSAFE_REDSTONE)` with the exact blocks, never silently (`PlanValidator` re-simulates the
   finished plan and refuses a refusal that is not true).
 - Every commit path asks the guard (`Planner.redstoneNotYet`), like the fluid guard. Temporary blocks may not stand in a cell an observer watches
@@ -459,7 +459,7 @@ it the wrong way round.
 | piston, sticky piston (`PistonBlock`) | `shouldExtend` (+ quasi-connectivity) | PISTON (machine) | blocks move; observer pulse |
 | dispenser, dropper (`DispenserBlock`) | `neighborUpdate`: `triggered` (+ quasi-connectivity) | DISPENSER (machine) | fires items; observer pulse |
 | crafter (`CrafterBlock`) | `neighborUpdate`: `triggered` (+ quasi-connectivity) | CRAFTER (machine) | crafts; observer pulse |
-| TNT (`TntBlock`) | primes when powered | TNT | explodes; needs `/sb start confirm-tnt` |
+| TNT (`TntBlock`) | primes when powered | TNT | explodes; needs `/lipri start confirm-tnt` |
 | redstone dust, repeater, comparator | relays: `power` / `powered` | DUST, REPEATER, COMPARATOR | observer pulse |
 | redstone torch | `lit` follows the block it hangs on | TORCH (a source, always taken as lit: the superset) | not modelled flipping |
 | observer | pulses on a change | OBSERVER | - |
@@ -505,8 +505,8 @@ other block. The open pits are in the progress file, so even a restart of the ga
 
 `watch/LeftItem` + `watch/LeftReport`: everything left for the owner, with coordinates, block, reason (one of the eight, or CREATIVE_ONLY / PIT_OPEN / LEFT_LYING /
 SCAFFOLD_LEFT / TERRAIN_LEFT) and what to do ("place a Light block of level 15", "close the gap the water would escape through, then fill it with a water bucket"). It
-goes to the chat (the coordinates are click-to-copy links, Minecraft's own `COPY_TO_CLIPBOARD` click event; `/sb left` prints it again) and to
-`Lirpri/reports/left-for-you-<name>-<time>.txt`. The HUD's first line: progress %, blocks done/total, step x/y, the current PHASE and the ETA from the measured speed
+goes to the chat (the coordinates are click-to-copy links, Minecraft's own `COPY_TO_CLIPBOARD` click event; `/lipri left` prints it again) and to
+`Lipri/reports/left-for-you-<name>-<time>.txt`. The HUD's first line: progress %, blocks done/total, step x/y, the current PHASE and the ETA from the measured speed
 (`watch/SpeedMeter`: running ticks per step over the last 40 steps; "measuring" before 6 steps); then the current action, the next spot and, while a block is
 failing, `STUCK <kind> at x,y,z (try n of 3): ...`. A missing item stops the build with the exact item and count and it goes on BY ITSELF when the inventory has the
 whole count again (also when a re-plan in the middle of a build finds the materials short: it waits, it does not fail; only the very first plan still fails).
@@ -516,7 +516,7 @@ whole count again (also when a re-plan in the middle of a build finds the materi
 `runSelftest` scenarios: `disruptions` (the world is disturbed in the middle of one build: a finished block is broken, a wrong block appears in a cell still to be
 built, a finished block is replaced by a wrong one, the item the build needs most is taken out of the inventory), `watchdog` (an action hangs: three watchdog
 trips on one block, given up, one more try by the sweep, 29 of 29 exact), `relog` x 5 (the game is left and entered again in the middle of a build, during the clear
-phase, with a pit open, in the middle of redstone, on a scaffold pillar; then `/sb resume`). The HUD line is checked in every build.
+phase, with a pit open, in the middle of redstone, on a scaffold pillar; then `/lipri resume`). The HUD line is checked in every build.
 
 ## Scaffold cleanup, order and cost (2026-10-02, LESSONS.md section 19)
 

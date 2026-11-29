@@ -29,7 +29,7 @@ import java.util.Set;
  * <li><b>Replace</b> (block A by block B): the target state becomes {@link PropertyMapper#map}; everything downstream (rules,
  *     materials, verification) uses the new state.</li>
  * <li><b>Survival-illegal</b> (Stage 5, {@link IllegalBlocks}, switched by the "ignore-illegal-blocks" setting, ON by default): the
- *     blocks survival cannot make are ignored exactly like {@code /sb ignore add}, and reported separately.</li>
+ *     blocks survival cannot make are ignored exactly like {@code /lipri ignore add}, and reported separately.</li>
  * </ul>
  * An ignored block is never replaced (ignore wins). Replacements are not chained (A to B and B to C turn an A into a B).
  */

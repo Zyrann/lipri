@@ -19,7 +19,7 @@ public final class RuntimeClasses {
     public static void start() {
         if (!STARTED.compareAndSet(false, true)) return;
         ready = false;
-        Thread.ofPlatform().name("Lirpri-class-loader").daemon(true).start(() -> {
+        Thread.ofPlatform().name("Lipri-class-loader").daemon(true).start(() -> {
             long began = System.nanoTime();
             try (var stream = RuntimeClasses.class.getResourceAsStream("/lirpri-runtime-classes.txt")) {
                 if (stream == null) {

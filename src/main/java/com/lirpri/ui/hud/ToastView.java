@@ -17,6 +17,9 @@ public final class ToastView {
     }
 
     public static final int WIDTH = 168, MARGIN = 8, GAP = 4;
+    private static final int LOGO_INSET = 8;
+    private static final int TEXT_INSET = LOGO_INSET + Px.LOGO_SIZE + 4;
+    private static final int TEXT_WIDTH = WIDTH - TEXT_INSET - 8;
     /** Most lines of detail a toast shows; a longer text ends in "..." at a whole word (the texts are written to fit). */
     static final int MAX_LINES = 3;
 
@@ -31,9 +34,10 @@ public final class ToastView {
 
     /** Height of one toast. */
     public static int height(Px p, Toast t) {
-        int lines = p.wrapMax(t.detail(), WIDTH - 18, MAX_LINES).size();
+        int lines = p.wrapMax(t.detail(), TEXT_WIDTH, MAX_LINES).size();
         boolean hasDetail = !t.detail().isEmpty();
-        return 6 + 8 + (hasDetail ? 3 + lines * 9 - 1 : 0) + (t.icons().isEmpty() ? 0 : 4 + 16) + 6;
+        int textHeight = 8 + (hasDetail ? 3 + lines * 9 - 1 : 0);
+        return 6 + Math.max(Px.LOGO_SIZE, textHeight) + (t.icons().isEmpty() ? 0 : 4 + 16) + 6;
     }
 
     /**
@@ -62,15 +66,17 @@ public final class ToastView {
         p.fill(x + 2, y + 2, WIDTH - 4, h - 4, Pal.BG);
         int sc = strip(t.kind());
         if (Pal.alpha(sc) > 0) p.fill(x + 2, y + 2, 2, h - 4, sc);
-        int tx = x + 8;
-        p.bold(p.fit(t.title(), WIDTH - 16), tx, y + 6, Pal.TXT, false);
-        int ty = y + 6 + 8 + 3;
-        for (String line : p.wrapMax(t.detail(), WIDTH - 18, MAX_LINES)) {
+        p.logo(x + LOGO_INSET, y + 3);
+        int tx = x + TEXT_INSET;
+        int titleY = y + 6;
+        p.bold(p.fit(t.title(), TEXT_WIDTH), tx, titleY, Pal.TXT, false);
+        int ty = titleY + 8 + 3;
+        for (String line : p.wrapMax(t.detail(), TEXT_WIDTH, MAX_LINES)) {
             if (!line.isEmpty()) p.text(line, tx, ty, Pal.DIM, false);
             ty += 9;
         }
         if (!t.icons().isEmpty()) {
-            int ix = tx;
+            int ix = x + LOGO_INSET;
             int iy = y + h - 6 - 16;
             for (Object icon : t.icons()) {
                 p.item((Item) icon, ix, iy);

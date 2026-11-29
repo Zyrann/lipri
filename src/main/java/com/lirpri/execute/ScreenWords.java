@@ -29,7 +29,7 @@ public final class ScreenWords {
 
     private static String what(Screen s) {
         if (s == null) return "a menu";
-        if (s instanceof LirpriScreen) return "Lirpri menu";
+        if (s instanceof LirpriScreen) return "Lipri menu";
         if (s instanceof GameMenuScreen) return "game menu";
         if (s instanceof InventoryScreen || s instanceof CreativeInventoryScreen) return "inventory";
         if (s instanceof ChatScreen) return "chat";

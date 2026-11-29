@@ -6,6 +6,6 @@ package com.lirpri.planner;
  */
 public enum Phase {
     STRUCTURE, COMPONENTS, OBSERVERS, POWER, FLUIDS,
-    /** TNT: after everything else, and only with {@code /sb start confirm-tnt} (Stage 6, redstone rule 4) */
+    /** TNT: after everything else, and only with {@code /lipri start confirm-tnt} (Stage 6, redstone rule 4) */
     TNT
 }

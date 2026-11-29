@@ -48,7 +48,7 @@ public final class SweepControl {
         return rounds;
     }
 
-    /** A new plan was started by something else (the owner typed /sb start): the sweep starts again from nothing. */
+    /** A new plan was started by something else (the owner typed /lipri start): the sweep starts again from nothing. */
     public void reset() {
         rounds = 0;
         last = null;

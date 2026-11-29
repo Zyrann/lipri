@@ -12,9 +12,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A block id typed in a {@code /sb} command ({@code cobblestone} or {@code minecraft:cobblestone}). It is the game's identifier syntax
+ * A block id typed in a {@code /lipri} command ({@code cobblestone} or {@code minecraft:cobblestone}). It is the game's identifier syntax
  * ({@code Identifier.fromCommandInput}, what {@code IdentifierArgumentType} reads), with ONE difference: the bare words {@code remove}, {@code list} and {@code clear} are
- * not block ids here. {@code /sb replace remove <from>} / {@code list} / {@code clear} are words of the command, and without this the tree has the same input both as
+ * not block ids here. {@code /lipri replace remove <from>} / {@code list} / {@code clear} are words of the command, and without this the tree has the same input both as
  * a word and as an identifier - which Brigadier resolves in favour of the word (so nothing ever went wrong), but Fabric API's client commands report it as an
  * "ambiguity" in the game log every time a world is joined. No block of the game has any of those three ids, so nothing is lost.
  */

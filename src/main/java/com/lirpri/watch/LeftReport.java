@@ -22,7 +22,7 @@ public final class LeftReport {
      */
     public static List<String> lines(String title, List<String> summary, List<LeftItem> items) {
         List<String> out = new ArrayList<>();
-        out.add("Lirpri - what is left for you: " + title);
+        out.add("Lipri - what is left for you: " + title);
         out.add("=".repeat(Math.max(20, out.get(0).length())));
         out.addAll(summary);
         out.add("");

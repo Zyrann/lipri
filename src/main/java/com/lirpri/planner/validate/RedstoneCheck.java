@@ -395,7 +395,7 @@ final class RedstoneCheck {
         // safety is that it is never powered: checked after every step in changed() and once more here for the finished structure.)
         for (Pos c : placed) {
             if (targets.get(c).rules().redstone().kind() != Kind.TNT) continue;
-            if (!confirmTnt) err.accept(-1, "TNT was placed at " + c + " without /sb start confirm-tnt");
+            if (!confirmTnt) err.accept(-1, "TNT was placed at " + c + " without /lipri start confirm-tnt");
             Eval te = new Eval(everythingThatCouldPower(), true, null, null, true);
             if (te.machinePowered(c)) err.accept(-1, "TNT at " + c + " is where something could power it (" + te.trace(c) + ")");
         }

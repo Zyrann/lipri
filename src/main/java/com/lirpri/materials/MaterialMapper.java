@@ -64,10 +64,10 @@ public final class MaterialMapper {
         String blockId = Registries.BLOCK.getId(block).toString();
         if (creativeOnly(block)) {
             return BlockMaterials.manual("illegal in survival (" + IllegalBlocks.reason(blockId) + "): it is left out automatically while the setting "
-                + "ignore-illegal-blocks is on, or ignore it yourself (/sb ignore add " + blockId + ")");
+                + "ignore-illegal-blocks is on, or ignore it yourself (/lipri ignore add " + blockId + ")");
         }
         if (madeWithATool(block)) {
-            return BlockMaterials.manual("made by using a hoe / shovel on dirt (nothing automates that yet): place it by hand, or ignore it (/sb ignore add " + blockId + ")");
+            return BlockMaterials.manual("made by using a hoe / shovel on dirt (nothing automates that yet): place it by hand, or ignore it (/lipri ignore add " + blockId + ")");
         }
 
         // ---- parts that are created together with another block: they cost nothing on their own

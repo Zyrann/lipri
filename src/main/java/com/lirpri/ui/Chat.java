@@ -16,7 +16,7 @@ import java.util.Locale;
  * the messages; everything still goes to the build log). The line itself is written with the game's own chat hud (MIGRATION.md section 2.9).
  *
  * <ul>
- * <li><b>A reply to a command the owner typed</b> ({@code /sb status}, {@code /sb materials}, ... - see {@link #asReply}) is always written: somebody asked.</li>
+ * <li><b>A reply to a command the owner typed</b> ({@code /lipri status}, {@code /lipri materials}, ... - see {@link #asReply}) is always written: somebody asked.</li>
  * <li><b>Anything else the build says by itself</b> follows the module setting "chat-messages": OFF (the default) writes nothing, ERRORS only the errors, ALL
  * everything. With OFF a CRITICAL ERROR is still written when no Lirpri panel is on the screen (the HUD panels are hidden in the layout mode, F1 hides the HUD, or no schematic is loaded):
  * the owner would not see it anywhere else.</li>
@@ -34,7 +34,7 @@ public final class Chat {
     /** The module setting "chat-messages". */
     public enum Mode { OFF, ERRORS, ALL }
 
-    private static final String PREFIX = "Lirpri";
+    private static final String PREFIX = "Lipri";
     /** > 0 while a command the owner typed is being handled (main thread only). */
     private static int commandDepth;
 
@@ -129,7 +129,7 @@ public final class Chat {
         }
     }
 
-    /** "[Lirpri] " (grey brackets, the name in aqua), ready for the message to be appended. */
+    /** "[Lipri] " (grey brackets, the name in aqua), ready for the message to be appended. */
     private static MutableText prefixed(Formatting bracket) {
         return Text.literal("[").formatted(Formatting.GRAY).append(Text.literal(PREFIX).formatted(Formatting.AQUA)).append(Text.literal("] ").formatted(Formatting.GRAY));
     }

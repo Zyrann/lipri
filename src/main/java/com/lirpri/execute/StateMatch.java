@@ -53,7 +53,7 @@ public final class StateMatch {
     static final Set<String> CONTENT = Set.of("has_bottle_0", "has_bottle_1", "has_bottle_2", "has_record", "has_book",
         "slot_0_occupied", "slot_1_occupied", "slot_2_occupied", "slot_3_occupied", "slot_4_occupied", "slot_5_occupied");
     public static final String CONTENT_NOTE = "items inside containers (and the bottles / record / book states that show them) are not built: "
-        + "Lirpri places blocks, it does not put items into chests, hoppers, droppers, brewing stands or item frames";
+        + "Lipri places blocks, it does not put items into chests, hoppers, droppers, brewing stands or item frames";
 
     /**
      * A composter's fill level is what is INSIDE it (compost from items thrown in), like the items of a chest: placing gives an empty one (level 0), nobody can place

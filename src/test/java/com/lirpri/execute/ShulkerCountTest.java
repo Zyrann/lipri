@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * THE SHULKER BUG (2026-10-03): the owner carried the materials in shulker boxes and every screen said they were missing. The contents of a shulker box in the
  * inventory are in the item stack's container data; the client knows them without a screen. These tests use real item stacks (the game's own registries) and walk the
- * whole way: a stack of a shulker box -> its contents -> the one shared count ({@link MaterialStock.Counts}) -> the report that {@code /sb materials} prints and the rows
+ * whole way: a stack of a shulker box -> its contents -> the one shared count ({@link MaterialStock.Counts}) -> the report that {@code /lipri materials} prints and the rows
  * the Dashboard, the Materials tab and the HUDs draw. A schematic whose materials are ONLY inside shulker boxes must show 0 missing everywhere.
  */
 class ShulkerCountTest {
@@ -82,7 +82,7 @@ class ShulkerCountTest {
             assertEquals(0, l.missing(), l.item() + " is in the shulker boxes: 0 missing (the builder fetches it)");
             assertEquals(l.needed(), l.toFetch(), l.item() + " is all fetched from the shulker boxes");
         }
-        // what `/sb materials` says
+        // what `/lipri materials` says
         List<String> summary = MaterialsText.summaryLines(report, lines);
         assertTrue(summary.stream().anyMatch(s -> s.startsWith("You have everything needed")), summary.toString());
         assertTrue(summary.stream().noneMatch(s -> s.contains("MISSING EVERYWHERE")), summary.toString());

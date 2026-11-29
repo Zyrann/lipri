@@ -7,7 +7,7 @@ import java.util.Map;
 
 /**
  * The built-in list of blocks that SURVIVAL cannot make (Stage 5). It is applied through the Task C filter system before anything is
- * planned, with the same effect as {@code /sb ignore add <block>}: no placement, no break, not in the materials, not in the progress and
+ * planned, with the same effect as {@code /lipri ignore add <block>}: no placement, no break, not in the materials, not in the progress and
  * not in the final check (they are never "missing", "MANUAL" or "failed"). Pure data (zero Minecraft imports): block ids are plain strings.
  *
  * <p>Every entry is a fact about Minecraft 1.21.1, not a guess: the block has no item form outside creative mode / commands, cannot be

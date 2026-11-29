@@ -14,7 +14,7 @@ import com.lirpri.ui.core.Fmt;
 public record InfoText(String headline, String detail, boolean problem) {
 
     /** Words that stay capitalised in the middle of a sentence. */
-    private static final String[] PROPER = {"Lirpri", "Lirpri", "Litematica", "TNT", "Minecraft"};
+    private static final String[] PROPER = {"Lipri", "Litematica", "TNT", "Minecraft"};
 
     public static InfoText of(BuildView v) {
         String action = v.action();

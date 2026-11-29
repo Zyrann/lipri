@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
  *
  * <ol>
  * <li>The inventory holds NOTHING but a shulker box with every material of the placement: the model's rows (Dashboard, Materials tab, HUDs), the shared count and the
- * report {@code /sb materials} prints must all show 0 missing, and the collect list has nothing to collect.</li>
+ * report {@code /lipri materials} prints must all show 0 missing, and the collect list has nothing to collect.</li>
  * <li>The box is taken away: everything is missing; the collect list pins every item.</li>
  * <li>The box comes back: the pinned list follows the live count, ticks every item off, says so (a toast) and hides itself.</li>
  * </ol>
@@ -112,18 +112,18 @@ final class ShulkerUiSelfTest {
                     zero + " of " + rows.size() + " rows have 0 missing");
                 sink.check("shulker count: every row reads the box (nothing loose, all needed counted as 'in shulker boxes')", inBox == rows.size(), inBox + " of " + rows.size());
                 sink.check("shulker count: every row is yellow (in a shulker box), none red", allStorage == rows.size(), allStorage + " of " + rows.size());
-                // the report `/sb materials` prints is built from the same count
+                // the report `/lipri materials` prints is built from the same count
                 SbConfig module = SbConfig.get();
                 com.lirpri.execute.Restocker restocker = new com.lirpri.execute.Restocker(mc, module.execSettings());
                 MaterialStock.Counts counts = MaterialStock.read(mc, restocker);
                 boolean enough = true;
                 for (Map.Entry<Item, Integer> e : needed.entrySet()) if (counts.available(e.getKey()) < e.getValue() || counts.loose(e.getKey()) != 0) enough = false;
-                sink.check("shulker count: the shared count (the one /sb materials and the start check use) finds every material inside the box", enough, counts.shulkers().toString());
+                sink.check("shulker count: the shared count (the one /lipri materials and the start check use) finds every material inside the box", enough, counts.shulkers().toString());
                 try {
                     Path dir = Lirpri.files().dataDir();
                     Set<Path> before;
                     try (var files = Files.list(dir)) { before = files.collect(Collectors.toSet()); }
-                    Typed.dispatch("sb materials");
+                    Typed.dispatch("lipri materials");
                     Path report;
                     try (var files = Files.list(dir)) {
                         report = files.filter(p -> !before.contains(p) && p.getFileName().toString().startsWith("materials-"))
@@ -140,9 +140,9 @@ final class ShulkerUiSelfTest {
                         if (fields.length != 7 || Integer.parseInt(fields[2]) < required || Integer.parseInt(fields[3]) != 0
                             || Integer.parseInt(fields[5]) < required) short_++;
                     }
-                    sink.check("shulker count: '/sb materials' (the same count) finds what the rest of the build needs inside the box", short_ == 0 && lines == kinds, short_ + " line(s) that do not, " + lines + " of " + kinds + " kinds listed");
+                    sink.check("shulker count: '/lipri materials' (the same count) finds what the rest of the build needs inside the box", short_ == 0 && lines == kinds, short_ + " line(s) that do not, " + lines + " of " + kinds + " kinds listed");
                 } catch (java.io.IOException | com.mojang.brigadier.exceptions.CommandSyntaxException | java.util.NoSuchElementException | NumberFormatException e) {
-                    sink.check("shulker count: '/sb materials' finds it", false, e.toString());
+                    sink.check("shulker count: '/lipri materials' finds it", false, e.toString());
                 }
                 // the collect list has nothing to collect: it says so and stays off
                 model.toggleCollect();

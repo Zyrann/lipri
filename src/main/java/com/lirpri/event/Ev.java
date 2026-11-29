@@ -49,7 +49,7 @@ public final class Ev {
                 try {
                     call.accept(l);
                 } catch (RuntimeException e) {
-                    com.lirpri.Lirpri.LOG.error("A Lirpri listener failed: {}", e.toString(), e);
+                    com.lirpri.Lirpri.LOG.error("A Lipri listener failed: {}", e.toString(), e);
                 }
             }
         }

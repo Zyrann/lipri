@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * The real schematics of the permanent acceptance tests (CLAUDE.md: the farm AND the auto brewer), as planner-input files written by
- * {@code /sb export} in the game. The block STATES come from the file; the RULES are re-derived from them with the CURRENT
+ * {@code /lipri export} in the game. The block STATES come from the file; the RULES are re-derived from them with the CURRENT
  * {@link BlockRulesMapper}, exactly as a fresh export would write them - so the tests always run against today's model of every block.
  */
 public final class RealFixtures {

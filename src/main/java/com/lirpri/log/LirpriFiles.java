@@ -1,60 +1,97 @@
 package com.lirpri.log;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.function.Consumer;
+import java.util.Comparator;
+import java.util.List;
 
 /**
- * Where Lirpri writes its files: {@code <game dir>/Lirpri/}, with build logs in {@code logs/}.
+ * Where Lipri writes its files: {@code <game dir>/Lipri/}, with build logs in {@code logs/}.
  *
  * WHY a class of its own: every stage writes files (plan targets, material lists, build logs). Keeping the
  * naming rule ("<prefix>-<timestamp>.<ext>", never overwrite) in one place means the owner always knows where
  * to look, and unit tests can point it at a temporary folder instead of the real game directory.
  */
 public final class LirpriFiles {
-    public static final String DATA_FOLDER = "Lirpri";
+    public static final String DATA_FOLDER = "Lipri";
 
     // Windows does not allow ':' in file names, so no HH:mm:ss here.
     private static final DateTimeFormatter FILE_STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
 
     private final Path dataDir;
+    private final Path legacyDir;
 
     public LirpriFiles(Path dataDir) {
-        this.dataDir = dataDir;
+        this(dataDir, null);
     }
 
-    public static LirpriFiles forGameDirectory(Path gameDir, String previousId, Consumer<String> warn) {
-        Path current = gameDir.resolve(DATA_FOLDER);
-        if (previousId.isEmpty()) return new LirpriFiles(current);
+    private LirpriFiles(Path dataDir, Path legacyDir) {
+        this.dataDir = dataDir;
+        this.legacyDir = legacyDir;
+    }
 
-        Path legacy = gameDir.resolve(previousId);
-        if (Files.isDirectory(legacy)) {
-            if (Files.notExists(current)) {
-                try {
-                    Files.move(legacy, current);
-                } catch (IOException e) {
-                    warn.accept("Could not rename " + legacy + " to " + current + ". Using the existing folder. " + e);
-                    return new LirpriFiles(legacy);
+    public static LirpriFiles forGameDirectory(Path gameDir, String previousId) {
+        Path current = gameDir.resolve(DATA_FOLDER);
+        if (Files.notExists(current)) {
+            for (Path legacy : legacyDirectories(gameDir, previousId)) {
+                if (!legacy.equals(current) && Files.isDirectory(legacy, LinkOption.NOFOLLOW_LINKS)) {
+                    return new LirpriFiles(current, legacy);
                 }
-            } else {
-                warn.accept("Both data folders exist. Using " + current + " and keeping the files in " + legacy + ".");
             }
         }
         return new LirpriFiles(current);
     }
 
-    /** {@code <game dir>/Lirpri}; created on demand. */
-    public Path dataDir() throws IOException {
+    public static List<Path> legacyDirectories(Path gameDir, String previousId) {
+        Path priorRelease = gameDir.resolve("Lirpri");
+        if (previousId.isEmpty()) return List.of(priorRelease);
+        return List.of(priorRelease, gameDir.resolve(previousId));
+    }
+
+    private static void copyDataDirectory(Path legacy, Path current) throws IOException {
+        // Publish the copy only after the whole tree is ready, so an interrupted import can be retried.
+        Path staging = Files.createTempDirectory(current.getParent(), "lipri-import-");
+        try {
+            try (var paths = Files.walk(legacy)) {
+                for (Path source : paths.toList()) {
+                    Path destination = staging.resolve(legacy.relativize(source));
+                    if (source.equals(legacy) || Files.isSymbolicLink(source)) continue;
+                    if (Files.isDirectory(source)) Files.createDirectory(destination);
+                    else if (Files.isRegularFile(source)) Files.copy(source, destination);
+                }
+            }
+            Files.move(staging, current);
+        } finally {
+            if (Files.exists(staging)) {
+                try (var paths = Files.walk(staging)) {
+                    for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
+                }
+            }
+        }
+    }
+
+    /** {@code <game dir>/Lipri}; created on demand. A failed import keeps the destination absent for the next retry. */
+    public synchronized Path dataDir() throws IOException {
+        if (legacyDir != null && Files.notExists(dataDir)) {
+            try {
+                copyDataDirectory(legacyDir, dataDir);
+            } catch (IOException | UncheckedIOException e) {
+                // Another process may have completed the import first.
+                if (!Files.isDirectory(dataDir)) throw new IOException("Could not copy " + legacyDir + " to " + dataDir, e);
+            }
+        }
         Files.createDirectories(dataDir);
         return dataDir;
     }
 
-    /** {@code <game dir>/Lirpri/logs}; created on demand. */
+    /** {@code <game dir>/Lipri/logs}; created on demand. */
     public Path logsDir() throws IOException {
-        Path dir = dataDir.resolve("logs");
+        Path dir = dataDir().resolve("logs");
         Files.createDirectories(dir);
         return dir;
     }

@@ -1,5 +1,6 @@
 package com.lirpri.ui.draw;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -8,6 +9,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,6 +25,8 @@ import java.util.Map;
  * WHOLE number so the grid stays whole). {@link #alpha} fades everything drawn after it (the 120 ms opening of a screen, a toast arriving).
  */
 public final class Px {
+    public static final int LOGO_SIZE = 16;
+    private static final Identifier LOGO = Identifier.of("lipri", "textures/gui/icon.png");
     private final DrawContext c;
     private final TextRenderer tr = MinecraftClient.getInstance().textRenderer;
     private double alpha = 1;
@@ -72,6 +76,20 @@ public final class Px {
 
     public void flush() {
         c.draw();
+    }
+
+    /** Yarn 1.21.1 DrawContext draws the texture at its native size. ResourceTexture defaults to nearest filtering. */
+    public void logo(int x, int y) {
+        c.draw();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        c.setShaderColor(1f, 1f, 1f, (float) alpha);
+        try {
+            c.drawTexture(LOGO, x, y, 0f, 0f, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE);
+        } finally {
+            c.setShaderColor(1f, 1f, 1f, 1f);
+            RenderSystem.disableBlend();
+        }
     }
 
     // ---------------------------------------------------------------- shapes

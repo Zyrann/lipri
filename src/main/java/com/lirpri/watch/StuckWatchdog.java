@@ -5,7 +5,7 @@ package com.lirpri.watch;
  * It only counts. What counts as progress is the caller's decision (a block of the schematic placed, a block of the world mined, a pit cell put back -
  * never a scaffold block, which is how the old attempt kept itself busy for ever, LESSONS.md R7), and so is what to do when it trips.
  *
- * <p>Time is the executor's tick counter that only runs while the build runs, so a pause (a screen open, a relog, {@code /sb pause}) is never "stuck". A
+ * <p>Time is the executor's tick counter that only runs while the build runs, so a pause (a screen open, a relog, {@code /lipri pause}) is never "stuck". A
  * wait that is the OWNER's turn (eating, a chest that still holds items, a missing item) is declared with {@link #hold}: while it lasts, the clock stands
  * still. Pure Java, no Minecraft imports.
  */

@@ -21,10 +21,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Every setting of Lirpri, in one place (it was the "Lirpri" Meteor module; MIGRATION.md section 2.1), and the place of the HUD panels.
+ * Every setting of Lirpri, in one place (it was the "Lipri" Meteor module; MIGRATION.md section 2.1), and the place of the HUD panels.
  *
  * <p>Same names, same defaults, same ranges as before. They are stored as JSON in {@code <game dir>/config/lirpri.json} (only what differs from the default),
- * shown and edited in the SETTINGS tab of the Lirpri screen, and changed from the {@code /sb} commands where those need to (the global filter rules).
+ * shown and edited in the SETTINGS tab of the Lirpri screen, and changed from the {@code /lipri} commands where those need to (the global filter rules).
  * Read them anywhere with {@code SbConfig.get().xyz.get()}; a value is always valid (see {@link Setting}).
  *
  * <p>Everything here is read on the game's main thread; the planner thread only ever sees a snapshot ({@link #plannerConfig()} builds a new immutable object).
@@ -76,23 +76,23 @@ public final class SbConfig {
     public final EnumSetting<PlacementChoice> placements = choice(G_GENERAL, "placements", PlacementChoice.SELECTED_OR_ALL,
         "Which Litematica placements to read: the selected one (if it is enabled), or every enabled one.");
 
-    // ---------------------------------------------------------------------------------------------- Filters (/sb ignore, /sb replace)
+    // ---------------------------------------------------------------------------------------------- Filters (/lipri ignore, /lipri replace)
     // What to leave alone or build differently in EVERY schematic. A rule for ONE schematic is saved by the commands in Lirpri/filters/<schematic>.json. Both kinds
     // are applied before anything else looks at the schematic (com.lirpri.filter): the plan, the material list, the debug render, the verification and the final
     // check all see the result.
 
     public final BlockListSetting ignoreBlocks = reg(new BlockListSetting(G_FILTERS, "ignore-blocks",
-        "Block types that are never built, broken, counted or drawn, in every schematic. (/sb ignore add <block> global; for one schematic only: /sb ignore add <block>)",
+        "Block types that are never built, broken, counted or drawn, in every schematic. (/lipri ignore add <block> global; for one schematic only: /lipri ignore add <block>)",
         List.of()), FilteredTargets::changed);
 
     public final StringListSetting replaceRules = reg(new StringListSetting(G_FILTERS, "replace-rules",
         "One \"from -> to\" per line, e.g. minecraft:cobblestone -> minecraft:stone: every 'from' is built as 'to' and keeps every property both blocks have "
-            + "(facing, half, axis, type, waterlogged...). Applies to every schematic. /sb replace <from> <to> shows the redstone / physics warnings first; "
+            + "(facing, half, axis, type, waterlogged...). Applies to every schematic. /lipri replace <from> <to> shows the redstone / physics warnings first; "
             + "a rule written here is applied as it stands.", List.of()), FilteredTargets::changed);
 
     public final BoolSetting ignoreIllegalBlocks = bool(G_FILTERS, "ignore-illegal-blocks", true,
         "Leave out the blocks survival cannot make (light, barrier, command blocks, bedrock, spawners, infested blocks, ... the full list with a reason for each is in FILTERS.md): "
-            + "same effect as /sb ignore add <block>, reported as \"ignored: illegal in survival (N)\". They are never counted as missing, MANUAL or failed.");
+            + "same effect as /lipri ignore add <block>, reported as \"ignored: illegal in survival (N)\". They are never counted as missing, MANUAL or failed.");
 
     // ---------------------------------------------------------------------------------------------- Debug render
 
@@ -114,7 +114,7 @@ public final class SbConfig {
     public final ColorSetting wrongStateColor = color(G_RENDER, "wrong-state-color", new Rgba(255, 190, 0, 255),
         "Colour for a target block where the right block is there but facing/half/open/etc. is wrong.");
 
-    // ---------------------------------------------------------------------------------------------- Planner (/sb plan, /sb materials)
+    // ---------------------------------------------------------------------------------------------- Planner (/lipri plan, /lipri materials)
     // How the plan weighs the player's work. Only the ORDER of legal steps changes with these (every step is still checked), so no value can make a plan wrong - only
     // more or less work.
 
@@ -176,7 +176,7 @@ public final class SbConfig {
         "Safety limit: the plan refuses to clear more than this many cells at once (a mountain or an ocean is not something "
             + "to dig out by accident). Lower the Clear area setting to OFF or IN_THE_WAY instead of raising this for a build that needs it.");
 
-    // ---------------------------------------------------------------------------------------------- Build (/sb start): how the executor acts
+    // ---------------------------------------------------------------------------------------------- Build (/lipri start): how the executor acts
     // Every click is still re-checked against the live world before it is made.
 
     private final IntSetting verifyTicks = integer(G_BUILD, "verify-ticks", 20, 5, 200, 5, 100,
@@ -196,7 +196,7 @@ public final class SbConfig {
         "Extra scaffold blocks to carry above the planned peak, in case some drops cannot be collected.");
 
     public final BoolSetting movementTrace = bool(G_BUILD, "movement-trace", false,
-        "Write Lirpri/logs/trace-<time>.csv: one row per rendered frame (camera yaw / pitch, position, "
+        "Write Lipri/logs/trace-<time>.csv: one row per rendered frame (camera yaw / pitch, position, "
             + "frame time), one per tick (every key pressed, position, velocity, the look, previous look, the waypoint, server corrections) and one "
             + "per movement packet sent, plus every jump with its reason and every server position correction. Turn it on and send the file "
             + "when the movement or the aim looks wrong (twitching while walking, a jerky camera). tools/analyze_trace.py turns it into numbers.");
@@ -215,7 +215,7 @@ public final class SbConfig {
 
     public final BoolSetting useNearbyContainers = bool(G_RESTOCK, "use-nearby-containers", false,
         "Also take materials from any chest, barrel, ender chest or shulker box within the radius below (besides the containers you marked with "
-            + "/sb source add). Never from a container that belongs to the schematic or to a cell you ignored, and never from a trapped chest unless you marked it by hand.");
+            + "/lipri source add). Never from a container that belongs to the schematic or to a cell you ignored, and never from a trapped chest unless you marked it by hand.");
 
     public final IntSetting nearbyContainerRadius = integer(G_RESTOCK, "nearby-container-radius", 16, 1, 64, 4, 48,
         "How far (blocks, every direction, from where the player stands) use-nearby-containers looks for containers.");
@@ -246,12 +246,12 @@ public final class SbConfig {
     // Only looks: no setting here changes what the builder does.
 
     public final ColorSetting accentColor = color(G_INTERFACE, "accent-color", new Rgba(128, 255, 32, 255),
-        "The one colour of the Lirpri interface: the progress bar and the main button (the game's experience-bar green by default).");
+        "The one colour of the Lipri interface: the progress bar and the main button (the game's experience-bar green by default).");
 
     public final EnumSetting<Chat.Mode> chatMessages = choice(G_INTERFACE, "chat-messages", Chat.Mode.OFF,
-        "What Lirpri writes to the chat by itself. OFF (the default): nothing - the toasts, the HUD and the events list on the Dashboard say it, and the build log "
-            + "has everything. ERRORS: only errors. ALL: everything. Answers to commands you type (/sb status, /sb materials ...) are always written, and with OFF a critical "
-            + "error is still written when no Lirpri panel is visible on your HUD.");
+        "What Lipri writes to the chat by itself. OFF (the default): nothing - the toasts, the HUD and the events list on the Dashboard say it, and the build log "
+            + "has everything. ERRORS: only errors. ALL: everything. Answers to commands you type (/lipri status, /lipri materials ...) are always written, and with OFF a critical "
+            + "error is still written when no Lipri panel is visible on your HUD.");
 
     public final BoolSetting toasts = bool(G_INTERFACE, "toasts", true,
         "Small notices at the top right: build started, paused (and why), resumed, missing items, restock trip, a problem, build finished.");
@@ -406,12 +406,12 @@ public final class SbConfig {
                 String from = MeteorMigration.run(this);
                 if (from != null) {
                     migratedFrom = from;
-                    Lirpri.LOG.info("Lirpri: copied your settings once from {} into {}", from, f);
+                    Lirpri.LOG.info("Lipri: copied your settings once from {} into {}", from, f);
                     saveNow();
                 }
             }
         } catch (RuntimeException | java.io.IOException e) {
-            Lirpri.LOG.warn("Lirpri: could not read the settings file, using the defaults: {}", e.toString());
+            Lirpri.LOG.warn("Lipri: could not read the settings file, using the defaults: {}", e.toString());
             try {
                 java.nio.file.Path f = file();
                 if (java.nio.file.Files.isRegularFile(f)) java.nio.file.Files.move(f, f.resolveSibling("lirpri.json.broken"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -435,7 +435,7 @@ public final class SbConfig {
         JsonObject s = root.has("settings") && root.get("settings").isJsonObject() ? root.getAsJsonObject("settings") : new JsonObject();
         for (Map.Entry<String, JsonElement> e : s.entrySet()) {
             Setting<?> setting = byName.get(e.getKey());
-            if (setting != null && !setting.loadJson(e.getValue())) Lirpri.LOG.warn("Lirpri: ignored the unusable value of '{}' in the settings file", e.getKey());
+            if (setting != null && !setting.loadJson(e.getValue())) Lirpri.LOG.warn("Lipri: ignored the unusable value of '{}' in the settings file", e.getKey());
         }
         if (root.has("hud") && root.get("hud").isJsonObject()) {
             JsonObject h = root.getAsJsonObject("hud");
@@ -444,7 +444,7 @@ public final class SbConfig {
                 try {
                     hud.set(id, placementFromJson(h.getAsJsonObject(id.key), HudPlacements.defaultFor(id)));
                 } catch (RuntimeException ex) {
-                    Lirpri.LOG.warn("Lirpri: ignored the unusable layout of the HUD panel '{}'", id.key);
+                    Lirpri.LOG.warn("Lipri: ignored the unusable layout of the HUD panel '{}'", id.key);
                 }
             }
         }
@@ -521,7 +521,7 @@ public final class SbConfig {
                 java.nio.file.Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (java.io.IOException | RuntimeException e) {
-            Lirpri.LOG.warn("Lirpri: could not write the settings file: {}", e.toString());
+            Lirpri.LOG.warn("Lipri: could not write the settings file: {}", e.toString());
         }
     }
 }

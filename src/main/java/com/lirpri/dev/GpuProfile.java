@@ -18,7 +18,7 @@ public final class GpuProfile {
     private static long count,total,min=Long.MAX_VALUE,max;
 
     static {
-        if(OUTPUT!=null) Runtime.getRuntime().addShutdownHook(new Thread(GpuProfile::write,"Lirpri GPU profile writer"));
+        if(OUTPUT!=null) Runtime.getRuntime().addShutdownHook(new Thread(GpuProfile::write,"Lipri GPU profile writer"));
     }
 
     private GpuProfile() {}
@@ -53,7 +53,7 @@ public final class GpuProfile {
             text.append("]}\n");
             Files.writeString(file,text,StandardCharsets.UTF_8);
         } catch(Exception failure) {
-            System.err.println("Lirpri could not write the GPU profile: "+failure);
+            System.err.println("Lipri could not write the GPU profile: "+failure);
         }
     }
 }

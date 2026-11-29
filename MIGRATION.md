@@ -65,6 +65,8 @@ file, once. The Meteor files are only READ, never changed. After that Meteor's f
 
 ### 2.2 Commands - `/sb ...` (Fabric client commands)
 
+This section describes the original Fabric migration. The current Lipri release uses `/lipri` for the commands below.
+
 `LirpriCommand`, `FilterCommands`, `SourceCommands` register one Brigadier tree on `ClientCommandManager` (`ClientCommandRegistrationCallback`,
 Fabric API `fabric-command-api-v2`): `/sb plan | materials | export | status | left | start [confirm-tnt] | pause | resume | stop | step | gui | ignore ... |
 replace ... | source ...`. The subcommands, the arguments, the block-id tab completion and every handler are the same code as before; the replies still go

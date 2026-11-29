@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Everything the buttons of the screen can do. They call the same code the {@code /sb} commands call (so the two can never differ) and report the
+ * Everything the buttons of the screen can do. They call the same code the {@code /lipri} commands call (so the two can never differ) and report the
  * outcome as a toast: the screen has no chat window to read the answer in.
  */
 public final class UiActions {
@@ -53,7 +53,7 @@ public final class UiActions {
         BuildSession.stop();
     }
 
-    // ---- the marked containers (the same rules as /sb source add / remove / clear)
+    // ---- the marked containers (the same rules as /lipri source add / remove / clear)
 
     /** Marks the chest, barrel, ender chest or shulker box the player looks at. The answer is shown as a toast. */
     public static void markLookedAtContainer() {

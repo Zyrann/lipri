@@ -1,7 +1,7 @@
 package com.lirpri.execute;
 
 /**
- * "Lirpri is mining right now": true only in a tick in which {@link BreakAction} advanced the mining itself (it expires by
+ * "Lipri is mining right now": true only in a tick in which {@link BreakAction} advanced the mining itself (it expires by
  * itself on the next tick, so a paused or crashed build can never block vanilla's own cancel). Read by
  * {@code com.lirpri.mixin.ClientPlayerInteractionManagerMixin}.
  */

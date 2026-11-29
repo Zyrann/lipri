@@ -21,8 +21,8 @@ import java.util.function.Consumer;
  * through this one class. One line per event, plain text, timestamps, no game types.
  *
  * Every line is flushed immediately: if the game crashes mid-build, the log still shows the last thing done.
- * A "session" is one log file. {@link #beginSession} starts a new file (each {@code /sb plan}, and later each
- * {@code /sb start}); writing before any session exists starts one automatically.
+ * A "session" is one log file. {@link #beginSession} starts a new file (each {@code /lipri plan}, and later each
+ * {@code /lipri start}); writing before any session exists starts one automatically.
  */
 public final class BuildLog {
     /** Log levels, in the order they are shown in the file. */
@@ -53,10 +53,10 @@ public final class BuildLog {
         } catch (IOException e) {
             file = null;
             out = null;
-            mirror("[Lirpri] Could not create the build log file: " + e);
+            mirror("[Lipri] Could not create the build log file: " + e);
             return null;
         }
-        rawLine("Lirpri build log");
+        rawLine("Lipri build log");
         rawLine("Started: " + LINE_STAMP.format(LocalDateTime.now()) + "   Reason: " + reason);
         for (String line : headerLines) rawLine(line);
         rawLine("------------------------------------------------------------");
@@ -93,7 +93,7 @@ public final class BuildLog {
         if (out == null) beginSession("automatic (first message)", List.of());
         String line = LINE_STAMP.format(LocalDateTime.now()) + " [" + pad(level) + "] " + message;
         rawLine(line);
-        if (level != Level.DEBUG) mirror("[Lirpri] " + message);
+        if (level != Level.DEBUG) mirror("[Lipri] " + message);
     }
 
     private static String pad(Level level) {
@@ -107,7 +107,7 @@ public final class BuildLog {
             out.newLine();
             out.flush();
         } catch (IOException e) {
-            mirror("[Lirpri] Build log write failed: " + e);
+            mirror("[Lipri] Build log write failed: " + e);
             closeQuietly();
         }
     }

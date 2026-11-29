@@ -12,7 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Command line: plans a file written by {@code /sb export}, checks the plan with the independent validator, prints the summary
+ * Command line: plans a file written by {@code /lipri export}, checks the plan with the independent validator, prints the summary
  * and writes {@code plan-<name>.txt} (summary + MANUAL list) and {@code plan-<name>-steps.txt} (every step).
  *
  * Usage: PlanFileMain &lt;input.json&gt; [outputFolder] [maxMillis]
@@ -32,7 +32,7 @@ public final class PlanFileMain {
         long maxMillis = args.length > 2 ? Long.parseLong(args[2]) : 120_000L;
         if (!Files.isRegularFile(input)) {
             System.err.println("The file does not exist: " + input.toAbsolutePath());
-            System.err.println("Create it in game with:  /sb export   (see the STAGE REPORT), then pass its path with -Pfile=...");
+            System.err.println("Create it in game with:  /lipri export   (see the STAGE REPORT), then pass its path with -Pfile=...");
             System.exit(1);
         }
         PlanInputFile.Data data;

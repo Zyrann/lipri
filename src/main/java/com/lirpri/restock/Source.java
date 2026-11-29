@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * A container the builder takes materials from: a chest, trapped chest, barrel, ender chest or placed shulker box that the owner MARKED with
- * {@code /sb source add}. Saved per world in {@code Lirpri/sources/<world>.json}. Zero Minecraft imports (unit-tested without a game).
+ * {@code /lipri source add}. Saved per world in {@code Lirpri/sources/<world>.json}. Zero Minecraft imports (unit-tested without a game).
  *
  * @param dim    the dimension id ("minecraft:overworld"): the same x, y, z in the Nether is another place
  * @param kind   "chest", "trapped_chest", "barrel", "shulker_box" or "ender_chest"
@@ -78,9 +78,9 @@ public record Source(String dim, int x, int y, int z, String kind, Map<String, I
         try {
             root = Json.obj(Json.parse(text));
         } catch (RuntimeException e) {
-            throw new IllegalArgumentException("not a Lirpri sources file: " + e.getMessage());
+            throw new IllegalArgumentException("not a Lipri sources file: " + e.getMessage());
         }
-        if (!StorageFormat.accepts("lirpri-sources", root.get("format"))) throw new IllegalArgumentException("not a Lirpri sources file (no format line)");
+        if (!StorageFormat.accepts("lirpri-sources", root.get("format"))) throw new IllegalArgumentException("not a Lipri sources file (no format line)");
         List<Source> out = new ArrayList<>();
         for (Object o : Json.arr(root.get("sources"))) {
             Map<String, Object> m = Json.obj(o);

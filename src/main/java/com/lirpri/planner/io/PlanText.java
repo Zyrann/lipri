@@ -24,7 +24,7 @@ public final class PlanText {
                                  IntFunction<String> stateName, Integer carriedScaffold) {
         StringBuilder b = new StringBuilder();
         Plan.Stats st = plan.stats();
-        b.append("Lirpri plan for \"").append(name).append("\"\n");
+        b.append("Lipri plan for \"").append(name).append("\"\n");
         b.append(inputInfo).append('\n');
         b.append("start stand (floor cell): ").append(plan.startStand()).append("\n\n");
         b.append("blocks placed           : ").append(st.placed()).append('\n');
@@ -81,7 +81,7 @@ public final class PlanText {
         return b.toString();
     }
 
-    /** How much work the plan is for the player, one line each (the summary file and {@code /sb plan} in chat show the same lines). */
+    /** How much work the plan is for the player, one line each (the summary file and {@code /lipri plan} in chat show the same lines). */
     public static List<String> workLines(com.lirpri.planner.PlanMetrics m) {
         return List.of(
             String.format(Locale.ROOT, "temporary steps       : %d  (scaffold placements and removals)", m.tempSteps()),

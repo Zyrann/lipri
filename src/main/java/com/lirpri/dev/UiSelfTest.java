@@ -84,7 +84,7 @@ final class UiSelfTest {
             check.check("UI key: the key exists and is listed in Controls", key != null && java.util.Arrays.asList(mc.options.allKeys).contains(key), String.valueOf(key));
             check.check("UI key: its default is J (not B: the Xaero minimap mod uses B for New Waypoint in the owner game)", key != null && key.getDefaultKey().getCode() == org.lwjgl.glfw.GLFW.GLFW_KEY_J,
                 key == null ? "-" : key.getDefaultKey().getTranslationKey());
-            check.check("UI key: its Controls category reads Lirpri", key != null && "Lirpri".equals(net.minecraft.client.resource.language.I18n.translate(key.getCategory())),
+            check.check("UI key: its Controls category reads Lipri", key != null && "Lipri".equals(net.minecraft.client.resource.language.I18n.translate(key.getCategory())),
                 key == null ? "-" : net.minecraft.client.resource.language.I18n.translate(key.getCategory()));
             check.check("UI key: its name reads as words, not as a translation key", key != null && !net.minecraft.client.resource.language.I18n.translate(key.getTranslationKey()).startsWith("key."),
                 key == null ? "-" : net.minecraft.client.resource.language.I18n.translate(key.getTranslationKey()));
@@ -97,7 +97,7 @@ final class UiSelfTest {
             var key = com.lirpri.ui.UiHooks.collectKey;
             check.check("UI collect key: the key exists and is listed in Controls", key != null && java.util.Arrays.asList(mc.options.allKeys).contains(key), String.valueOf(key));
             check.check("UI collect key: its default is K", key != null && key.getDefaultKey().getCode() == org.lwjgl.glfw.GLFW.GLFW_KEY_K, key == null ? "-" : key.getDefaultKey().getTranslationKey());
-            check.check("UI collect key: its Controls category reads Lirpri", key != null && "Lirpri".equals(net.minecraft.client.resource.language.I18n.translate(key.getCategory())),
+            check.check("UI collect key: its Controls category reads Lipri", key != null && "Lipri".equals(net.minecraft.client.resource.language.I18n.translate(key.getCategory())),
                 key == null ? "-" : net.minecraft.client.resource.language.I18n.translate(key.getCategory()));
             check.check("UI collect key: its name reads as words, not as a translation key", key != null && !net.minecraft.client.resource.language.I18n.translate(key.getTranslationKey()).startsWith("key."),
                 key == null ? "-" : net.minecraft.client.resource.language.I18n.translate(key.getTranslationKey()));
@@ -109,7 +109,7 @@ final class UiSelfTest {
             UiModel.get().override(null, null);
             UiModel.get().overrideRaw(null);
             net.minecraft.client.option.KeyBinding.onKeyPressed(com.lirpri.ui.UiHooks.openKey.getDefaultKey()); // exactly what a key press does
-        }, 8, null, (mc, check) -> check.check("UI key: pressing the key opens the Lirpri screen", mc.currentScreen instanceof LirpriScreen, String.valueOf(mc.currentScreen))));
+        }, 8, null, (mc, check) -> check.check("UI key: pressing the key opens the Lipri screen", mc.currentScreen instanceof LirpriScreen, String.valueOf(mc.currentScreen))));
         steps.add(new Step("press the key again", mc -> {
             if (mc.currentScreen != null) mc.currentScreen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_J, 0, 0);
         }, 5, null, (mc, check) -> check.check("UI key: pressing it again inside the screen closes it", mc.currentScreen == null, String.valueOf(mc.currentScreen))));
@@ -118,15 +118,15 @@ final class UiSelfTest {
             if (open) mc.currentScreen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
             check.check("UI key: Escape closes the screen", open && mc.currentScreen == null, String.valueOf(mc.currentScreen));
         }));
-        steps.add(new Step("/sb gui", mc -> {
+        steps.add(new Step("/lipri gui", mc -> {
             try {
-                Typed.dispatch("sb gui");
+                Typed.dispatch("lipri gui");
             } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
-                Lirpri.LOG.error("UI SELFTEST /sb gui failed", e);
+                Lirpri.LOG.error("UI SELFTEST /lipri gui failed", e);
             }
         }, 8, null, (mc, check) -> {
             boolean open = mc.currentScreen instanceof LirpriScreen;
-            check.check("UI: the command /sb gui opens the screen", open, String.valueOf(mc.currentScreen));
+            check.check("UI: the command /lipri gui opens the screen", open, String.valueOf(mc.currentScreen));
             mc.setScreen(null);
         }));
         // the collect key, for real, with the real placement and an empty inventory: everything is missing, so the list pins; the same key takes it off again

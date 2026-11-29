@@ -20,8 +20,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * DEV ONLY. Stage 7: the {@code /sb source} commands typed for real: the player looks at a barrel and types {@code /sb source add} (it is marked, a second
- * time it is "already"), {@code /sb source list} runs, {@code /sb source remove} while looking at it forgets it, and a chest in a cell the schematic uses is
+ * DEV ONLY. Stage 7: the {@code /lipri source} commands typed for real: the player looks at a barrel and types {@code /lipri source add} (it is marked, a second
+ * time it is "already"), {@code /lipri source list} runs, {@code /lipri source remove} while looking at it forgets it, and a chest in a cell the schematic uses is
  * REFUSED ("part of the schematic") - the owner can never mark the build's own chest by accident or on purpose.
  */
 final class SourceCommandSelfTest {
@@ -87,33 +87,33 @@ final class SourceCommandSelfTest {
                 if (phaseTicks < until) return false;
                 if (!mc.world.getBlockState(barrel).isOf(Blocks.BARREL) && phaseTicks < until + 200) return false; // (the client has not received the block yet)
                 lookAt(mc, barrel);
-                type("sb source add");
+                type("lipri source add");
                 until = phaseTicks + 4;
                 step = 2;
             }
             case 2 -> {
                 if (phaseTicks < until) return false;
-                sink.check("'/sb source add' marks the barrel the player looks at", SourceBook.get(mc).marked().size() == 1 && SourceBook.get(mc).marked().get(0).at(SourceBook.dimension(mc),
+                sink.check("'/lipri source add' marks the barrel the player looks at", SourceBook.get(mc).marked().size() == 1 && SourceBook.get(mc).marked().get(0).at(SourceBook.dimension(mc),
                     barrel.getX(), barrel.getY(), barrel.getZ()), SourceBook.get(mc).marked().toString());
                 lookAt(mc, barrel);
-                type("sb source add");
-                type("sb source list");
+                type("lipri source add");
+                type("lipri source list");
                 until = phaseTicks + 4;
                 step = 3;
             }
             case 3 -> {
                 if (phaseTicks < until) return false;
-                sink.check("'/sb source add' twice marks it once ('already marked'); '/sb source list' runs", SourceBook.get(mc).marked().size() == 1, SourceBook.get(mc).marked().size() + " marked");
+                sink.check("'/lipri source add' twice marks it once ('already marked'); '/lipri source list' runs", SourceBook.get(mc).marked().size() == 1, SourceBook.get(mc).marked().size() + " marked");
                 lookAt(mc, barrel);
-                type("sb source remove");
+                type("lipri source remove");
                 until = phaseTicks + 4;
                 step = 4;
             }
             case 4 -> {
                 if (phaseTicks < until) return false;
-                sink.check("'/sb source remove' forgets the barrel the player looks at", SourceBook.get(mc).marked().isEmpty(), SourceBook.get(mc).marked().toString());
+                sink.check("'/lipri source remove' forgets the barrel the player looks at", SourceBook.get(mc).marked().isEmpty(), SourceBook.get(mc).marked().toString());
                 if (own == null) {
-                    sink.check("'/sb source add' refuses a chest the schematic uses", false, "the placement has no chest cell to test with");
+                    sink.check("'/lipri source add' refuses a chest the schematic uses", false, "the placement has no chest cell to test with");
                     return true;
                 }
                 // a chest stands in a cell of the schematic: looking at it and typing add must NOT mark it. The player stands next to it first.
@@ -132,15 +132,15 @@ final class SourceCommandSelfTest {
                 HitResult ray = mc.player.raycast(64, 1.0f, false);
                 boolean onChest = ray instanceof BlockHitResult b && ray.getType() == HitResult.Type.BLOCK && b.getBlockPos().equals(own);
                 sink.check("the player looks at the schematic's own chest (so the refusal below is the command's, not a missed look)", onChest, ray.getType() + (ray instanceof BlockHitResult b2 ? " " + b2.getBlockPos().toShortString() : "") + ", chest at " + own.toShortString());
-                type("sb source add");
+                type("lipri source add");
                 until = phaseTicks + 4;
                 step = 6;
             }
             case 6 -> {
                 if (phaseTicks < until) return false;
-                sink.check("'/sb source add' refuses a chest the schematic uses (it is the build's own)", SourceBook.get(mc).marked().isEmpty(), SourceBook.get(mc).marked().toString());
-                type("sb source clear");
-                sink.check("'/sb source clear' runs", SourceBook.get(mc).marked().isEmpty(), "");
+                sink.check("'/lipri source add' refuses a chest the schematic uses (it is the build's own)", SourceBook.get(mc).marked().isEmpty(), SourceBook.get(mc).marked().toString());
+                type("lipri source clear");
+                sink.check("'/lipri source clear' runs", SourceBook.get(mc).marked().isEmpty(), "");
                 final BlockPos o = own, b = barrel;
                 server.execute(() -> {
                     server.getOverworld().setBlockState(b, Blocks.AIR.getDefaultState());

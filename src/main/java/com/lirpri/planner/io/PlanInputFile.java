@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The planner-input file written by {@code /sb export} in game and read by {@code gradlew planFile}.
+ * The planner-input file written by {@code /lipri export} in game and read by {@code gradlew planFile}.
  *
  * Format (all numbers are integers except standableTop):
  * <pre>

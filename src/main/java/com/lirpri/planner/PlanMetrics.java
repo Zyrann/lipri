@@ -7,7 +7,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * How much WORK a plan is for the player, computed from its steps alone (so the planner, planFile, /sb plan and the tests all
+ * How much WORK a plan is for the player, computed from its steps alone (so the planner, planFile, /lipri plan and the tests all
  * report the same numbers). These measure efficiency, not correctness - the validator does correctness.
  *
  * @param placed            target blocks placed

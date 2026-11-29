@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "id": "lirpri",
   "version": "${version}",
-  "name": "Lirpri",
+  "name": "Lipri",
   "description": "Plans and builds Litematica schematics in survival, step by step, like a careful player. Standalone: needs only Fabric API, Litematica and MaLiLib.",
   "authors": [
-    "Lirpri"
+    "Lipri"
   ],
   "license": "MIT",
-  "icon": "assets/lirpri/icon.png",
+  "icon": "assets/lipri/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [

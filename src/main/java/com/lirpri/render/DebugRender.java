@@ -22,8 +22,8 @@ import java.util.List;
 
 /**
  * The debug render: an outline around every target block of the Litematica placement that is not correct in the world yet (cyan = empty, red = wrong block, orange =
- * wrong state), switched on and off by the setting {@code debug-render}. It was the render half of the "Lirpri" Meteor module (MIGRATION.md section 2.1); the
- * build itself ({@code /sb start}) runs whether the outlines are on or not.
+ * wrong state), switched on and off by the setting {@code debug-render}. It was the render half of the "Lipri" Meteor module (MIGRATION.md section 2.1); the
+ * build itself ({@code /lipri start}) runs whether the outlines are on or not.
  *
  * <p>WHY a cache: reading the placement walks every block of the schematic world, which is noticeable for big builds; doing it only when its fingerprint changes
  * keeps the game smooth. All of it is touched only on the game's main thread.
@@ -75,7 +75,7 @@ public final class DebugRender {
         nextForcedRead = 0;
         nextCompare = 0;
         if (SbConfig.get().debugRender.get() && MinecraftClient.getInstance().world != null) {
-            Chat.say(Chat.Level.INFO, "Outlines are on: cyan = empty, red = wrong block, orange = wrong state. Build with /sb start (/sb pause, /sb resume, /sb stop).");
+            Chat.say(Chat.Level.INFO, "Outlines are on: cyan = empty, red = wrong block, orange = wrong state. Build with /lipri start (/lipri pause, /lipri resume, /lipri stop).");
         }
     }
 

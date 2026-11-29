@@ -20,7 +20,7 @@ import java.util.Set;
 /**
  * What a replacement can break BEFORE the player agrees to it: a block swapped for another is fine for looks and terrible for a farm
  * that depends on how the block conducts, blocks light, falls or is watched. Nothing here refuses a replacement; it lists what changes
- * so {@code /sb replace <from> <to> confirm} is an informed decision.
+ * so {@code /lipri replace <from> <to> confirm} is an informed decision.
  *
  * <p>Checked, on the default state of each block (Minecraft: {@code AbstractBlockState.isSolidBlock / isOpaque / isFullCube /
  * emitsRedstonePower / getCollisionShape}, {@code FallingBlock}, {@code ObserverBlock.getStateForNeighborUpdate}: an observer watches

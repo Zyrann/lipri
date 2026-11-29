@@ -21,11 +21,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 /**
- * Runs the planner for {@code /sb plan} / {@code /sb materials} on a background thread, so the game keeps running while it thinks
+ * Runs the planner for {@code /lipri plan} / {@code /lipri materials} on a background thread, so the game keeps running while it thinks
  * (a big build can take a minute). The world is copied on the game thread first ({@code PlanExporter.build}); after that the planner
  * and the validator are pure Java and touch nothing of Minecraft. The finished result is handed back on the game thread.
  *
- * The last result is kept (in memory only) together with a fingerprint of the placement it was made for, so {@code /sb materials}
+ * The last result is kept (in memory only) together with a fingerprint of the placement it was made for, so {@code /lipri materials}
  * can show the scaffold blocks needed without planning again.
  */
 public final class PlanJob {
@@ -132,7 +132,7 @@ public final class PlanJob {
                 Files.createDirectories(outDir);
                 Path summary = outDir.resolve("plan-" + safe + ".txt");
                 Path steps = outDir.resolve("plan-" + safe + "-steps.txt");
-                String info = "planned in game with /sb plan\nblocks in the schematic: " + data.targetCount()
+                String info = "planned in game with /lipri plan\nblocks in the schematic: " + data.targetCount()
                     + ", existing blocks around it: " + data.worldCount() + ", player feet: " + data.player() + "\n" + planned.note()
                     + (deferred.isEmpty() ? "" : "\nLEFT TO THE END (the independent check refused to switch them on earlier): " + deferred)
                     + (safe0.overCareful().isEmpty() ? "" : "\nLEFT TO YOU, MORE CAREFUL THAN THE CHECK NEEDS: " + safe0.overCareful());
@@ -154,7 +154,7 @@ public final class PlanJob {
             } finally {
                 RUNNING.set(false);
             }
-        }, "Lirpri planner");
+        }, "Lipri planner");
         t.setDaemon(true); // never keeps the game from closing
         t.setPriority(Thread.MIN_PRIORITY); // the game's own threads come first
         t.start();

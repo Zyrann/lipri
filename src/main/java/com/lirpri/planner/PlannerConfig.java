@@ -19,7 +19,7 @@ package com.lirpri.planner;
  *                        "allow-break-wrong-blocks"); off = such a target is MANUAL
  * @param maxClear        the most cells the plan will clear: more than this and the planner refuses (a mountain, an ocean): safety, not a limit of
  *                        the algorithm
- * @param confirmTnt      the owner typed {@code /sb start confirm-tnt}: TNT may be placed (last, and only where nothing could power it); without it
+ * @param confirmTnt      the owner typed {@code /lipri start confirm-tnt}: TNT may be placed (last, and only where nothing could power it); without it
  *                        every TNT block of the schematic is left to the owner (MANUAL, UNSAFE_REDSTONE)
  * @param allowPits       the temporary pit technique (Stage 6): dig a pit next to a block whose look is impossible from ground level, stand in it,
  *                        place the block and fill the pit again (setting "allow-pits")

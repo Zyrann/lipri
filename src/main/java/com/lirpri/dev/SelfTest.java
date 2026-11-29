@@ -60,7 +60,7 @@ import java.util.Map;
  * WHY it exists: the Litematica reading code can only be exercised inside a running game with a real placement, and the
  * development machine has no way to click through menus. This drives the game by itself: creates a flat test world,
  * builds a small asymmetric schematic in memory with Litematica's own classes, places it twice (once plain, once
- * rotated + mirrored), and checks that what {@code /sb plan} / {@code /sb materials} read matches an independent
+ * rotated + mirrored), and checks that what {@code /lipri plan} / {@code /lipri materials} read matches an independent
  * calculation of where every block must end up. The result is written to {@code Lirpri/selftest-result.txt}
  * and the game exits.
  */
@@ -185,20 +185,20 @@ public final class SelfTest {
                 go(Phase.WAIT_PLAN);
             }
             case WAIT_PLAN -> {
-                // '/sb plan' plans in the background: wait for it (the game keeps ticking meanwhile), then check what it produced
+                // '/lipri plan' plans in the background: wait for it (the game keeps ticking meanwhile), then check what it produced
                 if (com.lirpri.command.PlanJob.running() && phaseTicks < 20 * 90) return;
                 com.lirpri.command.PlanJob.Result r = com.lirpri.command.PlanJob.last();
-                check("'/sb plan' finished planning in the background", r != null && !com.lirpri.command.PlanJob.running(), r == null ? "no result" : r.millis() + " ms");
+                check("'/lipri plan' finished planning in the background", r != null && !com.lirpri.command.PlanJob.running(), r == null ? "no result" : r.millis() + " ms");
                 if (r != null) {
-                    check("'/sb plan': the independent validator accepts the plan", r.validation().ok(), String.valueOf(r.validation().errors()));
-                    check("'/sb plan': plan files written", Files.exists(r.summaryFile()) && Files.exists(r.stepsFile()), r.summaryFile() + ", " + r.stepsFile());
+                    check("'/lipri plan': the independent validator accepts the plan", r.validation().ok(), String.valueOf(r.validation().errors()));
+                    check("'/lipri plan': plan files written", Files.exists(r.summaryFile()) && Files.exists(r.stepsFile()), r.summaryFile() + ", " + r.stepsFile());
                     String summary = Files.readString(r.summaryFile());
                     int reserve = SbConfig.get().scaffoldReserve.get();
-                    check("'/sb plan': the summary shows the work for the player", summary.contains("scaffold blocks needed"), "");
-                    check("'/sb plan': the summary shows carried scaffold stock including the configured reserve",
+                    check("'/lipri plan': the summary shows the work for the player", summary.contains("scaffold blocks needed"), "");
+                    check("'/lipri plan': the summary shows carried scaffold stock including the configured reserve",
                         summary.lines().anyMatch(line -> line.equals("  scaffold blocks needed: " + r.scaffoldNeeded(reserve)
                             + " (carried stock for the largest climb, including reserve)")), "reserve=" + reserve);
-                    check("'/sb plan': the player ends on the ground (no stranding error)", r.validation().errors().stream().noneMatch(e -> e.contains("stranded")), "");
+                    check("'/lipri plan': the player ends on the ground (no stranding error)", r.validation().errors().stream().noneMatch(e -> e.contains("stranded")), "");
                 }
                 // switch the outlines on (the setting debug-render) so the debug render / tick handler run for real for a while
                 SbConfig.get().debugRender.set(true);
@@ -214,18 +214,18 @@ public final class SelfTest {
                 }
             }
             case SOURCES -> {
-                // Stage 7: the /sb source commands typed for real (a barrel marked, listed, forgotten; the schematic's own chest refused)
+                // Stage 7: the /lipri source commands typed for real (a barrel marked, listed, forgotten; the schematic's own chest refused)
                 if (sourceTest.tick(mc, phaseTicks, SelfTest::check)) {
                     shulkerTest = new ShulkerUiSelfTest();
                     go(Phase.SHULKERS);
                 } else if (phaseTicks > 20 * 30) {
-                    check("the /sb source command checks finished within 30 seconds", false, "still running");
+                    check("the /lipri source command checks finished within 30 seconds", false, "still running");
                     shulkerTest = new ShulkerUiSelfTest();
                     go(Phase.SHULKERS);
                 }
             }
             case SHULKERS -> {
-                // 2026-10-03: materials inside shulker boxes the player carries count everywhere (screen, HUDs, /sb materials, the builder's start check), and the collect list
+                // 2026-10-03: materials inside shulker boxes the player carries count everywhere (screen, HUDs, /lipri materials, the builder's start check), and the collect list
                 if (shulkerTest.tick(mc, phaseTicks, SelfTest::check)) {
                     orientation = mc.getServer().submit(() -> OrientationSelfTest.run(mc.getServer()));
                     go(Phase.ORIENTATION);
@@ -460,7 +460,7 @@ public final class SelfTest {
 
         // 7. the real commands, exactly as the player would type them
         Path dataDir = Lirpri.files().dataDir();
-        for (String command : new String[]{"sb plan", "sb materials", "sb status"}) {
+        for (String command : new String[]{"lipri plan", "lipri materials", "lipri status"}) {
             try {
                 Typed.dispatch(command);
                 check("command '." + command + "' ran without error", true, "");
@@ -470,15 +470,15 @@ public final class SelfTest {
         }
         long targetsFiles = countFiles(dataDir, "targets-");
         long materialsFiles = countFiles(dataDir, "materials-");
-        check("'/sb plan' wrote a targets file", targetsFiles >= 1, targetsFiles + " file(s) in " + dataDir);
-        check("'/sb materials' wrote a materials file", materialsFiles >= 1, materialsFiles + " file(s)");
+        check("'/lipri plan' wrote a targets file", targetsFiles >= 1, targetsFiles + " file(s) in " + dataDir);
+        check("'/lipri materials' wrote a materials file", materialsFiles >= 1, materialsFiles + " file(s)");
 
-        // 8. the planner bridge: '/sb export' -> pure-Java planner -> independent validator, with rules built from the real game data
+        // 8. the planner bridge: '/lipri export' -> pure-Java planner -> independent validator, with rules built from the real game data
         try {
-            Typed.dispatch("sb export");
-            check("command '/sb export' ran without error", true, "");
+            Typed.dispatch("lipri export");
+            check("command '/lipri export' ran without error", true, "");
         } catch (CommandSyntaxException e) {
-            check("command '/sb export' ran without error", false, e.getMessage());
+            check("command '/lipri export' ran without error", false, e.getMessage());
         }
         Path exportDir = dataDir.resolve("export");
         Path exported = null;
@@ -488,7 +488,7 @@ public final class SelfTest {
                 exported = s.filter(p -> p.getFileName().toString().equals("selftest-plain.json")).findFirst().orElse(null);
             }
         }
-        check("'/sb export' wrote a planner file", exported != null, String.valueOf(exportDir));
+        check("'/lipri export' wrote a planner file", exported != null, String.valueOf(exportDir));
         if (exported != null) {
             com.lirpri.planner.io.PlanInputFile.Data data = com.lirpri.planner.io.PlanInputFile.read(Files.readString(exported));
             // both placements: the door's upper half is left out of each (the game creates it with the lower half)

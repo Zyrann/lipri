@@ -20,9 +20,9 @@ import java.util.Map;
 
 /**
  * The one way the rest of the mod reads the schematic: Litematica's blocks with the player's filters already applied
- * ({@code /sb plan / materials / export / start}, the debug render). Two places hold rules:
+ * ({@code /lipri plan / materials / export / start}, the debug render). Two places hold rules:
  * <ul>
- * <li>THIS schematic: {@code Lirpri/filters/<schematic>.json} (what {@code /sb ignore} / {@code /sb replace} write);</li>
+ * <li>THIS schematic: {@code Lirpri/filters/<schematic>.json} (what {@code /lipri ignore} / {@code /lipri replace} write);</li>
  * <li>ALL schematics: the two settings "ignore-blocks" and "replace-rules" (a command can make a rule global).</li>
  * </ul>
  * Both are merged (this schematic wins where they disagree) and applied by {@link FilterApplier}.
@@ -80,7 +80,7 @@ public final class FilteredTargets {
     }
 
     /**
-     * The setting "ignore-illegal-blocks" (Stage 5, default ON): the blocks survival cannot make are left out like {@code /sb ignore}.
+     * The setting "ignore-illegal-blocks" (Stage 5, default ON): the blocks survival cannot make are left out like {@code /lipri ignore}.
      * Without a config (a unit test) it is on too: it is the safe default.
      */
     public static boolean ignoreIllegal() {

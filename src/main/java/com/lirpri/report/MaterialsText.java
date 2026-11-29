@@ -14,7 +14,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Text for {@code /sb materials}: chat lines, and the full table written to {@code materials-<timestamp>.txt}. */
+/** Text for {@code /lipri materials}: chat lines, and the full table written to {@code materials-<timestamp>.txt}. */
 public final class MaterialsText {
     private MaterialsText() {
     }
@@ -70,7 +70,7 @@ public final class MaterialsText {
             out.add("MISSING EVERYWHERE: " + totals.missingItems() + " items in " + totals.missingKinds() + " kinds (not in your inventory, nor in any container the builder knows).");
         }
         if (unknownSources > 0) {
-            out.add(unknownSources + " container(s) have not been looked into yet: they are opened when the build starts, and only then is this list exact (/sb source list shows them).");
+            out.add(unknownSources + " container(s) have not been looked into yet: they are opened when the build starts, and only then is this list exact (/lipri source list shows them).");
         }
         if (report.manualBlockCount() > 0) {
             out.add("NEEDS MANUAL: " + report.manualBlockCount() + " blocks cannot be made from an item (listed below).");
@@ -90,7 +90,7 @@ public final class MaterialsText {
         Files.createDirectories(dir);
         Path file = com.lirpri.log.LirpriFiles.uniqueFile(dir, "materials", ".txt");
         try (Writer out = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-            out.write("# Lirpri materials: needed vs loose inventory, carried shulker boxes and known containers\n");
+            out.write("# Lipri materials: needed vs loose inventory, carried shulker boxes and known containers\n");
             for (String summary : summaryLines(report, lines)) out.write("# " + summary + "\n");
             for (String line : scaffold) out.write("# " + line + "\n");
             out.write("# columns: item id | display name | needed | loose | missing | carried shulkers | known containers\n");

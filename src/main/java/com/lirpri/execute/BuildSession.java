@@ -60,7 +60,7 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * One build ({@code /sb start} ... done): plans in the background, checks materials, then carries out the plan one action at a
+ * One build ({@code /lipri start} ... done): plans in the background, checks materials, then carries out the plan one action at a
  * time, every tick, with the safety rules of Stage 3.
  *
  * <p>The ONE rule it lives by: the world is the truth, the plan only an order of work. Before every click the action re-solves from
@@ -78,7 +78,7 @@ public final class BuildSession {
 
     /** Re-plans in a row without a single completed step before the build gives up (never loops silently). */
     private static final int MAX_REPLANS_WITHOUT_PROGRESS = 4;
-    private static final String PREFIX = "Lirpri";
+    private static final String PREFIX = "Lipri";
     /** Farther than this (blocks, horizontally) from the build: walk there before planning. */
     static final double APPROACH_DISTANCE = 14;
     /** ... to a spot this close to the build's box. */
@@ -125,7 +125,7 @@ public final class BuildSession {
     private boolean menuPaused;
     /** The pause / resume in progress was made by the menu: no chat line, no toast. */
     private boolean quiet;
-    static final String MENU_REASON = "Lirpri menu open";
+    static final String MENU_REASON = "Lipri menu open";
 
     private TargetSet targetSet;
     private String key = "";
@@ -271,7 +271,7 @@ public final class BuildSession {
     /** The items the plan lacks, filled by {@link #missingMaterials} (item -> how many the plan needs in all); the scaffold is not in it. */
     private final Map<Item, Integer> missingItems = new LinkedHashMap<>();
 
-    /** The owner typed {@code /sb start confirm-tnt}: the plan may place TNT (last of all, where nothing could power it). Kept for every re-plan of this build. */
+    /** The owner typed {@code /lipri start confirm-tnt}: the plan may place TNT (last of all, where nothing could power it). Kept for every re-plan of this build. */
     private boolean confirmTnt;
 
     private BuildSession(SbConfig module, boolean stepMode) {
@@ -307,12 +307,12 @@ public final class BuildSession {
         s.ctx.scaffoldLedger.picked(kind.toString(), packet.getStackAmount(), item.getX(), item.getY(), item.getZ());
     }
 
-    /** {@code /sb start} (or {@code /sb step} with nothing started): plan from the real world, check materials, build. */
+    /** {@code /lipri start} (or {@code /lipri step} with nothing started): plan from the real world, check materials, build. */
     public static void start(boolean stepMode) {
         start(stepMode, false);
     }
 
-    /** @param confirmTnt {@code /sb start confirm-tnt}: TNT blocks of the schematic are built too (Stage 6, redstone rule 4) */
+    /** @param confirmTnt {@code /lipri start confirm-tnt}: TNT blocks of the schematic are built too (Stage 6, redstone rule 4) */
     public static void start(boolean stepMode, boolean confirmTnt) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.world == null || mc.player == null) {
@@ -320,7 +320,7 @@ public final class BuildSession {
             return;
         }
         if (current != null && current.isBusy()) {
-            Chat.say(Chat.Level.WARNING, "A build is already %s. Use /sb stop first, or /sb pause / /sb resume.", current.mode.name().toLowerCase(Locale.ROOT));
+            Chat.say(Chat.Level.WARNING, "A build is already %s. Use /lipri stop first, or /lipri pause / /lipri resume.", current.mode.name().toLowerCase(Locale.ROOT));
             return;
         }
         if (current != null) current.dispose();
@@ -331,7 +331,7 @@ public final class BuildSession {
         s.begin();
     }
 
-    /** {@code /sb pause}. */
+    /** {@code /lipri pause}. */
     public static void pauseCommand() {
         if (current == null || !current.isBusy()) {
             Chat.say(Chat.Level.INFO, "Nothing is being built.");
@@ -341,17 +341,17 @@ public final class BuildSession {
             if (current.menuPaused) { // the player pressed Pause while the menu held the build: from now on it stays paused until he resumes it
                 current.menuPaused = false;
                 current.reason = "you paused it";
-                Chat.chatOnly(Chat.Level.INFO, "Paused. Type /sb resume (or press Resume in the Lirpri screen) to continue.");
+                Chat.chatOnly(Chat.Level.INFO, "Paused. Type /lipri resume (or press Resume in the Lipri screen) to continue.");
                 UiBridge.paused(current.reason);
                 return;
             }
-            Chat.say(Chat.Level.INFO, "Already paused (%s). Type /sb resume to continue.", current.reason);
+            Chat.say(Chat.Level.INFO, "Already paused (%s). Type /lipri resume to continue.", current.reason);
             return;
         }
-        current.pause("you typed /sb pause", false);
+        current.pause("you typed /lipri pause", false);
     }
 
-    /** {@code /sb resume} (and {@code /sb step} while paused): re-check the world, re-plan when needed, continue. */
+    /** {@code /lipri resume} (and {@code /lipri step} while paused): re-check the world, re-plan when needed, continue. */
     public static void resume(boolean stepMode) {
         if (current == null) {
             // nothing in memory (game restarted): a fresh start picks up the saved scaffold list of this placement
@@ -362,20 +362,20 @@ public final class BuildSession {
         current.resumeInternal(stepMode);
     }
 
-    /** {@code /sb stop}. */
+    /** {@code /lipri stop}. */
     public static void stop() {
         if (current == null || current.mode == Mode.STOPPED) {
             Chat.say(Chat.Level.INFO, "Nothing is being built.");
             return;
         }
-        current.stopInternal("you typed /sb stop");
+        current.stopInternal("you typed /lipri stop");
     }
 
-    /** Lines for {@code /sb status}. */
+    /** Lines for {@code /lipri status}. */
     public static List<String> statusLines() {
         List<String> out = new ArrayList<>();
         if (current == null) {
-            out.add("Build: nothing started (/sb start).");
+            out.add("Build: nothing started (/lipri start).");
             return out;
         }
         out.addAll(current.hud());
@@ -387,7 +387,7 @@ public final class BuildSession {
 
     /** The HUD lines (also used by the self-test). */
     public static List<String> hudLines() {
-        return current == null ? List.of("Lirpri: idle (/sb start)") : current.hud();
+        return current == null ? List.of("Lipri: idle (/lipri start)") : current.hud();
     }
 
     // ================================================================== getters for the HUD, the render and the self-test
@@ -511,7 +511,7 @@ public final class BuildSession {
     // ================================================================== start and planning
 
     private void begin() {
-        log.beginSession("/sb start" + (stepMode ? " (step by step)" : ""), Lirpri.environmentLines());
+        log.beginSession("/lipri start" + (stepMode ? " (step by step)" : ""), Lirpri.environmentLines());
         Corrections.reset();
         AimStats.reset();
         MoveTrace.begin(module.movementTrace.get() || Boolean.getBoolean("lirpri.trace"));
@@ -923,13 +923,13 @@ public final class BuildSession {
                 reason = "Permanent outside seal with " + sealBlock.getBlock().getName().getString() + " at "
                     + outsideSeals.keySet().stream().map(BlockPos::toShortString).collect(java.util.stream.Collectors.joining("; "));
                 log.info("FLUID SEAL ASK: " + reason);
-                Chat.say(Chat.Level.WARNING, "%s. Confirm in Dashboard or type /sb seal confirm.", reason);
+                Chat.say(Chat.Level.WARNING, "%s. Confirm in Dashboard or type /lipri seal confirm.", reason);
             } else onPlanned(r);
         }, err -> {
             if (current == this) fail("PLAN_ERROR", "planning failed: " + err);
         });
         if (started) cleanupOnly = false;
-        else planRequested = true; // another plan (/sb plan) is running: try again next tick
+        else planRequested = true; // another plan (/lipri plan) is running: try again next tick
     }
 
     private Action finishAction(BlockPos pos) {
@@ -1141,7 +1141,7 @@ public final class BuildSession {
             log.section("MISSING MATERIALS - the build waits for them", new ArrayList<>(missing));
             awaiting = new AwaitingItem(new LinkedHashMap<>(missingItems), text);
             UiBridge.missing(lackingNow(missingItems), text);
-            pause("MISSING_ITEM: " + text, false, "Put them in your inventory: the build goes on by itself (or type /sb resume).");
+            pause("MISSING_ITEM: " + text, false, "Put them in your inventory: the build goes on by itself (or type /lipri resume).");
             needsReplan = false;
             return;
         }
@@ -1150,7 +1150,7 @@ public final class BuildSession {
             log.section("MISSING MATERIALS - the build did not start", lines);
             Chat.chatOnly(Chat.Level.ERROR, "Missing materials - nothing was built:");
             for (String l : missing) Chat.chatOnly(Chat.Level.ERROR, "  %s", l);
-            Chat.chatOnly(Chat.Level.INFO, "Get them into your inventory, then type /sb resume (or /sb start).");
+            Chat.chatOnly(Chat.Level.INFO, "Get them into your inventory, then type /lipri resume (or /lipri start).");
             mode = Mode.FAILED;
             reason = "missing materials: " + String.join("; ", missing);
             UiBridge.missing(lackingNow(missingItems), String.join("; ", missing));
@@ -1165,7 +1165,7 @@ public final class BuildSession {
         }
         long tntSkipped = plan.manualSteps().stream().filter(m -> m.reason() == Plan.ManualReason.UNSAFE_REDSTONE && m.note().contains("confirm-tnt")).count();
         if (tntSkipped > 0) {
-            Chat.say(Chat.Level.WARNING, "The schematic has %d TNT block(s): they are NOT built. Type /sb start confirm-tnt to build them (last of all, and only where nothing nearby could power them).", tntSkipped);
+            Chat.say(Chat.Level.WARNING, "The schematic has %d TNT block(s): they are NOT built. Type /lipri start confirm-tnt to build them (last of all, and only where nothing nearby could power them).", tntSkipped);
         }
         for (PlanStep m : plan.manualSteps()) {
             if (m.reason() == Plan.ManualReason.UNSAFE_REDSTONE && !m.note().contains("confirm-tnt")) {
@@ -1273,7 +1273,7 @@ public final class BuildSession {
             if (StateMatch.doubleSlab(a.target) && FollowUp.next(a.target, mc.world.getBlockState(a.pos)) != null) need.merge(a.target.getBlock().asItem(), 1, Integer::sum);
         }
         // Stage 7: what the known containers and the shulker boxes carried hold counts as available (it is fetched when the plan needs it). It is the SAME count the
-        // screen, the HUDs and /sb materials show (MaterialStock): items inside shulker boxes in the inventory are read from the item stacks.
+        // screen, the HUDs and /lipri materials show (MaterialStock): items inside shulker boxes in the inventory are read from the item stacks.
         need = com.lirpri.materials.WaterSupplyPolicy.carriedRequirements(need, mc.world, targetSet.min(), targetSet.max());
         Map<Item, Integer> have = stock().totals();
         List<String> out = new ArrayList<>();
@@ -1633,7 +1633,7 @@ public final class BuildSession {
                 tripRequested = false;
                 log.warn("RESTOCK PROBLEM: " + d.message());
                 awaiting = null;
-                pause("RESTOCK: " + d.message(), false, "Fix it, then the build goes on with /sb resume.");
+                pause("RESTOCK: " + d.message(), false, "Fix it, then the build goes on with /lipri resume.");
                 return null;
             }
             default -> {
@@ -1675,7 +1675,7 @@ public final class BuildSession {
         }
         if (stops.isEmpty()) return null;
         log.warn("RESTOCK: " + stops.size() + " shulker box(es) of an earlier run still stand in the world: picking them up first");
-        Chat.say(Chat.Level.WARNING, "A shulker box Lirpri put down earlier still stands at %s: picking it up first.", stops.get(0).pos().toShortString());
+        Chat.say(Chat.Level.WARNING, "A shulker box Lipri put down earlier still stands at %s: picking it up first.", stops.get(0).pos().toShortString());
         return new RestockAction(stops, new LinkedHashMap<>(), com.lirpri.restock.SourceBook.get(mc), com.lirpri.restock.ShulkerLedger.get(mc), p -> false, settings.restockReserveSlots(), "recover");
     }
 
@@ -1991,7 +1991,7 @@ public final class BuildSession {
             Action pickup = pits.pickupFor(ctx, pos, dugState, settings.scaffoldBlocks(), settings.pickupDetour());
             if (pickup != null) return pickup;
             fail("MISSING_ITEM", "Nothing in your inventory fits the pit at " + pos.toShortString() + " (it held " + PlanReport.stateText(dugState) + "; its drop, or a scaffold block, would do). "
-                + "Put a block in that hole yourself, get some dirt or cobblestone, then type /sb resume.");
+                + "Put a block in that hole yourself, get some dirt or cobblestone, then type /lipri resume.");
             return null;
         }
         pits.chose(pos, put);
@@ -2046,7 +2046,7 @@ public final class BuildSession {
                     log.error("RESTOCK STOPPED: " + s.message());
                     action = null;
                     ra.cancel(ctx);
-                    pause("RESTOCK: " + s.message(), true, "Look at the place named, then type /sb resume.");
+                    pause("RESTOCK: " + s.message(), true, "Look at the place named, then type /lipri resume.");
                     return;
                 }
                 log.error(action.rec.line(action.index, action.step, action.pos, action.target, "FAILED " + s.failKind() + ": " + s.message()));
@@ -2204,7 +2204,7 @@ public final class BuildSession {
         if (a.index >= 0) stepIndex = a.index + 1;
         stepsDone++;
         saveProgress("running");
-        if (stepMode) pause("one step done (/sb step) - type /sb step for the next one, or /sb resume to go on", false);
+        if (stepMode) pause("one step done (/lipri step) - type /lipri step for the next one, or /lipri resume to go on", false);
     }
 
     // ================================================================== watching the world and the player
@@ -2435,7 +2435,7 @@ public final class BuildSession {
         UiBridge.problem("Stuck: " + kind.words() + " at " + a.pos.toShortString() + " (try " + n + " of " + StrikeLedger.MAX + ")");
         if (kind == StuckKind.SERVER_REJECTED && ++serverRejected > MAX_SERVER_REJECTIONS) {
             action = null;
-            pause("SERVER_REJECTED: the server turned down " + serverRejected + " actions in this build - stopping before the anti-cheat takes notice (see the build log), then /sb resume", true);
+            pause("SERVER_REJECTED: the server turned down " + serverRejected + " actions in this build - stopping before the anti-cheat takes notice (see the build log), then /lipri resume", true);
             return true;
         }
         if (n >= StrikeLedger.MAX) {
@@ -2543,7 +2543,7 @@ public final class BuildSession {
         awaiting = new AwaitingItem(Map.of(item, need), text);
         log.warn("MISSING_ITEM: " + text + " | " + message);
         UiBridge.missing(Map.of(item, need - have), text); // the toast and the events line (pause() leaves a missing item to this call)
-        pause("MISSING_ITEM: " + text, false, "Put them in your inventory: the build goes on by itself (or type /sb resume).");
+        pause("MISSING_ITEM: " + text, false, "Put them in your inventory: the build goes on by itself (or type /lipri resume).");
     }
 
     private boolean insideBuildBox(BlockPos p) {
@@ -2596,7 +2596,7 @@ public final class BuildSession {
         return startRefill(null) ? action : null;
     }
 
-    /** Paused for an item: is it back (the whole count)? Then go on, exactly like /sb resume. */
+    /** Paused for an item: is it back (the whole count)? Then go on, exactly like /lipri resume. */
     private void checkAwaiting() {
         if (mc.player == null || awaiting == null) return;
         Map<Item, Integer> have = stock().totals(); // (an item put into a shulker box he carries is there too: a restock trip takes it out when the plan needs it)
@@ -2637,7 +2637,7 @@ public final class BuildSession {
     // ================================================================== pause, resume, re-plan, stop, fail
 
     private void pause(String why, boolean replanOnResume) {
-        pause(why, replanOnResume, "Type /sb resume to continue.");
+        pause(why, replanOnResume, "Type /lipri resume to continue.");
     }
 
     private void pause(String why, boolean replanOnResume, String how) {
@@ -2666,7 +2666,7 @@ public final class BuildSession {
 
     private void resumeInternal(boolean stepMode) {
         if (sealConfirmationPlan != null) {
-            Chat.say(Chat.Level.INFO, "Confirm the permanent outside blocks in Dashboard or with /sb seal confirm first.");
+            Chat.say(Chat.Level.INFO, "Confirm the permanent outside blocks in Dashboard or with /lipri seal confirm first.");
             return;
         }
         if (mc.world == null || mc.player == null) {
@@ -2777,7 +2777,7 @@ public final class BuildSession {
         menuPaused = false;
         UiBridge.stopped();
         saveProgress("stopped");
-        Chat.chatOnly(Chat.Level.INFO, "Stopped.%s", temps.isEmpty() ? "" : " " + temps.size() + " scaffold block(s) of this build are still in the world; /sb start removes them.");
+        Chat.chatOnly(Chat.Level.INFO, "Stopped.%s", temps.isEmpty() ? "" : " " + temps.size() + " scaffold block(s) of this build are still in the world; /lipri start removes them.");
         dispose();
     }
 
@@ -2824,7 +2824,7 @@ public final class BuildSession {
             mode = Mode.PAUSED;
             needsReplan = true;
             reason = "disconnected";
-            log.warn("PAUSED: disconnected (the next /sb resume re-reads the world and plans again)");
+            log.warn("PAUSED: disconnected (the next /lipri resume re-reads the world and plans again)");
             saveProgress("paused: disconnected");
         }
         acks.reset();
@@ -3070,7 +3070,7 @@ public final class BuildSession {
 
     /**
      * The chat part of the end report: what is left for the owner, one line each, the coordinates clickable (a click copies "x y z" to the clipboard; Minecraft's
-     * own click event). At most ten lines; the file has them all. Chat only: the toast of the finished build says how many things are left, and {@code /sb left}
+     * own click event). At most ten lines; the file has them all. Chat only: the toast of the finished build says how many things are left, and {@code /lipri left}
      * (a typed command: always answered) shows this list again.
      */
     private void sayLeft(List<LeftItem> items) {
@@ -3099,7 +3099,7 @@ public final class BuildSession {
             .append(net.minecraft.text.Text.literal("  " + it.block() + " [" + it.code() + "] " + it.todo()).formatted(net.minecraft.util.Formatting.GRAY));
     }
 
-    /** {@code /sb left}: the list of the last finished build again. */
+    /** {@code /lipri left}: the list of the last finished build again. */
     public static void showLeft() {
         if (current == null || current.mode != Mode.DONE) {
             Chat.say(Chat.Level.INFO, "No build has finished yet in this game session.");
@@ -3235,15 +3235,15 @@ public final class BuildSession {
         List<String> out = new ArrayList<>();
         int pct = progressTotal == 0 ? 0 : (int) Math.floor(100.0 * progressRight / progressTotal);
         String steps = plan == null ? "" : String.format(Locale.ROOT, ", step %d/%d", Math.min(stepIndex + 1, plan.steps().size()), plan.steps().size());
-        out.add(String.format(Locale.ROOT, "Lirpri: %s %d%% (%d/%d blocks%s) | phase %s | ETA %s", mode.name(), pct, progressRight, progressTotal, steps, phaseText(), etaText()));
+        out.add(String.format(Locale.ROOT, "Lipri: %s %d%% (%d/%d blocks%s) | phase %s | ETA %s", mode.name(), pct, progressRight, progressTotal, steps, phaseText(), etaText()));
         switch (mode) {
             case PLANNING, REPLANNING -> {
                 if (approaching && ctx.walker.isActive()) out.add("Now: " + ctx.walker.describe());
                 else out.add("Planning" + (reason.isEmpty() ? "" : ": " + reason) + "...");
             }
-            case PAUSED -> out.add("Paused: " + reason + " (/sb resume)");
+            case PAUSED -> out.add("Paused: " + reason + " (/lipri resume)");
             case FAILED -> out.add("Stopped: " + reason);
-            case DONE -> out.add("Done." + (leftItems.isEmpty() ? "" : " " + leftItems.size() + " thing(s) left for you (/sb left)"));
+            case DONE -> out.add("Done." + (leftItems.isEmpty() ? "" : " " + leftItems.size() + " thing(s) left for you (/lipri left)"));
             default -> {
             }
         }

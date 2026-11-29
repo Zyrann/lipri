@@ -157,7 +157,7 @@ final class DashboardTab implements ScreenTab {
     /**
      * The "short on" table: an 18 pixel slot, the name, and Need / Have / Shulker / Chest in columns of equal-width digits (narrower windows: Need / Have / Stored, or
      * Need / Have). It SCROLLS - the wheel and a slim bar in the lane at its right - instead of ending in "+8 more". Shulker boxes the owner carries count: what is
-     * inside them is read from the item stacks, the same count the HUDs, {@code /sb materials} and the builder's start check use.
+     * inside them is read from the item stacks, the same count the HUDs, {@code /lipri materials} and the builder's start check use.
      */
     private void table(Px p, UiInput in, UiModel model, Layouts.Dash d, int ox, int oy, int w, Tip tip) {
         if (!model.sealCells().isEmpty()) {

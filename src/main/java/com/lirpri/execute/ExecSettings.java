@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * The executor's settings, read from {@code SbConfig} when a build starts (so a change in the SETTINGS tab applies to the
- * next {@code /sb start} / {@code /sb resume}).
+ * next {@code /lipri start} / {@code /lipri resume}).
  *
  * @param reach              the ONE reach (4.5 minus the reach margin): planner, validator, re-solver and executor use the same value
  * @param profile            how fast and how carefully to move, turn and click (all the numbers are in {@link MovementProfile})

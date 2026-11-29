@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $sbRoot = Split-Path -Parent $PSScriptRoot
 $sbServerLog = Join-Path $sbRoot 'testserver\server\logs\latest.log'
-$sbResult = Join-Path $sbRoot 'run-servertest\Lirpri\servertest-result.txt'
+$sbResult = Join-Path $sbRoot 'run-servertest\Lipri\servertest-result.txt'
 $sbSummary = Join-Path $sbRoot "build\grim-$Label-summary.txt"
 if (-not (Test-Path -LiteralPath $sbServerLog)) { throw 'Start the Grim test server before running this script.' }
 if (Test-Path -LiteralPath $sbSummary) { throw "This series already exists: $sbSummary. Choose a new label to preserve its evidence." }
@@ -57,7 +57,7 @@ for ($sbRun = 1; $sbRun -le $Runs; $sbRun++) {
         Copy-Item -LiteralPath $sbResult -Destination "$sbPrefix.result.txt"
         $sbResultLine = Get-Content -LiteralPath $sbResult -TotalCount 1
     }
-    $sbTrace = Get-ChildItem -LiteralPath (Join-Path $sbRoot 'run-servertest\Lirpri\logs') -Filter 'trace-*.csv' |
+    $sbTrace = Get-ChildItem -LiteralPath (Join-Path $sbRoot 'run-servertest\Lipri\logs') -Filter 'trace-*.csv' |
         Where-Object { $_.LastWriteTime -ge $sbStarted } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($null -ne $sbTrace) { Copy-Item -LiteralPath $sbTrace.FullName -Destination "$sbPrefix.trace.csv" }
     $sbLine = "Run ${sbRun}: exit=$sbExit, flags=$sbFlags (Simulation=$sbSimulation), $sbResultLine, $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"

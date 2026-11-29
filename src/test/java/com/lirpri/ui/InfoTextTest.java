@@ -58,7 +58,7 @@ class InfoTextTest {
     void lowerFirstKeepsNamesAndAcronyms() {
         assertEquals("placing Observer", InfoText.lowerFirst("Placing Observer"));
         assertEquals("TNT blocks", InfoText.lowerFirst("TNT blocks"));
-        assertEquals("Lirpri menu open", InfoText.lowerFirst("Lirpri menu open"));
+        assertEquals("Lipri menu open", InfoText.lowerFirst("Lipri menu open"));
         assertEquals("Litematica menu open", InfoText.lowerFirst("Litematica menu open"));
         assertEquals("", InfoText.lowerFirst(null));
     }

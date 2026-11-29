@@ -608,9 +608,9 @@ public final class Planner {
                 continue;
             }
             if (t.rules().redstone().kind() == Redstone.Kind.TNT && !cfg.confirmTnt()) {
-                // Stage 6, redstone rule 4: TNT is never placed without the owner's explicit `/sb start confirm-tnt`
+                // Stage 6, redstone rule 4: TNT is never placed without the owner's explicit `/lipri start confirm-tnt`
                 steps.add(PlanStep.manual(t.pos(), t.stateId(), t.rules().phase(), ManualReason.UNSAFE_REDSTONE,
-                    "TNT is only placed after you type /sb start confirm-tnt (it is then placed last of all, and only where nothing nearby could power it)"));
+                    "TNT is only placed after you type /lipri start confirm-tnt (it is then placed last of all, and only where nothing nearby could power it)"));
                 manual++;
                 continue;
             }

@@ -13,7 +13,7 @@ import java.util.Map;
  *
  * Armor is ignored on purpose. This is only the LOOSE items: anything that asks "what is there to build with" reads
  * {@link MaterialStock} instead, which adds the items inside the shulker boxes carried and the known containers (the screen,
- * the HUDs, {@code /sb materials} and the builder's start check all share that one count).
+ * the HUDs, {@code /lipri materials} and the builder's start check all share that one count).
  */
 public final class InventoryCounter {
     private InventoryCounter() {

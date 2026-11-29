@@ -20,7 +20,7 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The Lirpri screen (opened with the key from Controls, J by default, or {@code /sb gui}). A flat dark panel with the game's own black-and-grey edge on a flat
+ * The Lirpri screen (opened with the key from Controls, J by default, or {@code /lipri gui}). A flat dark panel with the game's own black-and-grey edge on a flat
  * veil over the game (no blur): a sidebar of text tabs (a strip along the top in a narrow window) and the tab's page. Everything sits on the GUI pixel grid; where
  * things go is decided by {@link Layouts}. Opening it fades in over about 120 ms and nothing else moves.
  *
@@ -61,7 +61,7 @@ public class LirpriScreen extends Screen {
     public LirpriScreen tweakPage(String page) { ((TweaksTab)tabs[4]).showPage(page); return this; }
 
     public LirpriScreen() {
-        super(Text.literal("Lirpri"));
+        super(Text.literal("Lipri"));
         for (int i = 0; i < hover.length; i++) hover[i] = new Smooth(0, 0.03);
     }
 
@@ -335,7 +335,8 @@ public class LirpriScreen extends Screen {
     private void sidebar(Px p, Layouts.Fit f, Box t) {
         p.fill(t.x(), t.y(), t.w(), t.h(), Pal.SIDE);
         p.fill(t.right(), t.y(), 1, t.h(), Pal.LINE);
-        p.bold("Lirpri", t.x() + 10, t.y() + 10, Pal.TXT, false);
+        p.logo(t.x() + 10, t.y() + 6);
+        p.bold("Lipri", t.x() + 10 + Px.LOGO_SIZE + 4, t.y() + 10, Pal.TXT, false);
         for (int i = 0; i < TABS.length; i++) {
             Box row = new Box(t.x(), t.y() + 34 + i * 16, t.w(), 16);
             tabRow(p, i, row, TABS[i], 14, true);

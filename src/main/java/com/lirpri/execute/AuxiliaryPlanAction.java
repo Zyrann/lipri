@@ -118,7 +118,7 @@ final class AuxiliaryPlanAction extends Action {
                     problem = "independent validation " + validation.errors() + "; manual steps " + computed.manualSteps();
                 } else plan = computed;
             } catch (Throwable error) { problem = error.getClass().getSimpleName() + ": " + error.getMessage(); }
-        }, "Lirpri auxiliary planner");
+        }, "Lipri auxiliary planner");
         worker.setDaemon(true); worker.setPriority(Thread.MIN_PRIORITY); worker.start();
     }
 

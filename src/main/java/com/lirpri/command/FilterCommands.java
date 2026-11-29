@@ -25,16 +25,16 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * {@code /sb ignore ...} and {@code /sb replace ...}: the player's own filters on what gets built.
+ * {@code /lipri ignore ...} and {@code /lipri replace ...}: the player's own filters on what gets built.
  *
  * <pre>
- * /sb ignore add &lt;block&gt; [global]     never build this block type (nothing placed, broken, counted or drawn)
- * /sb ignore remove &lt;block&gt;           stop ignoring it (here and in the global list)
- * /sb ignore here                     ignore the one schematic block you are looking at (its exact position)
- * /sb ignore list | clear [global]
- * /sb replace &lt;from&gt; &lt;to&gt;             show what replacing would change and warn about redstone / physics effects
- * /sb replace &lt;from&gt; &lt;to&gt; confirm [global]   apply it (only after that does the rule exist)
- * /sb replace remove &lt;from&gt; | list | clear [global]
+ * /lipri ignore add &lt;block&gt; [global]     never build this block type (nothing placed, broken, counted or drawn)
+ * /lipri ignore remove &lt;block&gt;           stop ignoring it (here and in the global list)
+ * /lipri ignore here                     ignore the one schematic block you are looking at (its exact position)
+ * /lipri ignore list | clear [global]
+ * /lipri replace &lt;from&gt; &lt;to&gt;             show what replacing would change and warn about redstone / physics effects
+ * /lipri replace &lt;from&gt; &lt;to&gt; confirm [global]   apply it (only after that does the rule exist)
+ * /lipri replace remove &lt;from&gt; | list | clear [global]
  * </pre>
  * The rules are saved per schematic in {@code Lirpri/filters/<schematic>.json}; {@code global} puts a rule in the module's
  * settings instead, where it applies to every schematic. Block ids complete with the Tab key.
@@ -149,16 +149,16 @@ final class FilterCommands {
     }
 
     private void ignoreHelp() {
-        out.info("/sb ignore add <block> [global] - never build this block type (nothing placed, broken, counted or drawn)");
-        out.info("/sb ignore here - ignore the one schematic block you are looking at");
-        out.info("/sb ignore remove <block> | list | clear [global]");
-        out.info("Blocks survival cannot make (light, barrier, command blocks, bedrock, spawners ...) are ignored by themselves: /sb ignore list shows them (setting ignore-illegal-blocks).");
+        out.info("/lipri ignore add <block> [global] - never build this block type (nothing placed, broken, counted or drawn)");
+        out.info("/lipri ignore here - ignore the one schematic block you are looking at");
+        out.info("/lipri ignore remove <block> | list | clear [global]");
+        out.info("Blocks survival cannot make (light, barrier, command blocks, bedrock, spawners ...) are ignored by themselves: /lipri ignore list shows them (setting ignore-illegal-blocks).");
     }
 
     private void replaceHelp() {
-        out.info("/sb replace <from> <to> - shows what would change and warns about redstone / physics effects");
-        out.info("/sb replace <from> <to> confirm [global] - applies it");
-        out.info("/sb replace remove <from> | list | clear [global]");
+        out.info("/lipri replace <from> <to> - shows what would change and warns about redstone / physics effects");
+        out.info("/lipri replace <from> <to> confirm [global] - applies it");
+        out.info("/lipri replace remove <from> | list | clear [global]");
     }
 
     // ------------------------------------------------------------------------------------------------ helpers
@@ -266,7 +266,7 @@ final class FilterCommands {
         if (!removed) out.warning("%s was not ignored.", id);
     }
 
-    /** {@code /sb ignore here}: the exact schematic block under the crosshair. */
+    /** {@code /lipri ignore here}: the exact schematic block under the crosshair. */
     private void ignoreHere() {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null) {
@@ -355,7 +355,7 @@ final class FilterCommands {
             from, to, r.affected(), FilteredTargets.schematicName(raw));
         if (r.warnings().isEmpty()) out.info("No redstone or physics differences found.");
         else for (String w : r.warnings()) out.warning("%s", w);
-        out.info("Nothing is changed yet. To apply it: /sb replace %s %s confirm   (add \"global\" for every schematic)", from, to);
+        out.info("Nothing is changed yet. To apply it: /lipri replace %s %s confirm   (add \"global\" for every schematic)", from, to);
     }
 
     private void confirmReplace(String from, String to, boolean global) {
