@@ -1,8 +1,8 @@
-# UI.md - the SmartBuilder interface: look, rules and how to add to it
+# UI.md - the Lirpri interface: look, rules and how to add to it
 
 Interface Part 2 adds Tweaks, Problems and Presets; the A+B design rules below still apply.
 
-Every screen, HUD panel and toast of SmartBuilder follows the rules below. **Read this file before writing any interface code** (Part 2 and
+Every screen, HUD panel and toast of Lirpri follows the rules below. **Read this file before writing any interface code** (Part 2 and
 Part 3 of the interface work, and every later prompt that adds a tab, a widget or a notice). The rules are the written form of `ui/draw/Pal.java`,
 `ui/draw/Px.java`, `ui/core/Layouts.java` and the widgets in `ui/widgets/`: change them together or not at all.
 
@@ -19,7 +19,7 @@ things that made the first version look generated is the list of things this des
 
 **Removed on 2026-10-05 (Stage 8, Part 0):** the in-world panel that floated above the schematic (`ui/world/WorldDisplay`, `render/Projector`, the settings
 `world-display`, `-height`, `-distance`, `-size`, its screenshots and tests). The owner does not want anything floating over the build. Do not bring it back; the HUD
-stack, the collect list and the toasts are the information on the screen. Old `smartbuilder.json` files that still carry the four settings load without errors
+stack, the collect list and the toasts are the information on the screen. Old `lirpri.json` files that still carry the four settings load without errors
 (unknown keys are skipped) and lose the keys on the next save (`SettingsContractTest`).
 
 ## 1. The look
@@ -111,31 +111,31 @@ pulsing, no sweeping lights, no sliding tabs. A step is capped at 0.1 s (`UiCloc
 
 | Thing | Class | Notes |
 |---|---|---|
-| The screen | `SmartBuilderScreen` | flat veil over the game, the panel, sidebar (tabs, and at its bottom the hint "J or Esc closes" / "the build is paused while this is open"); opens with the key from Controls (category "SmartBuilder", default **J**: B is taken by Xaero's Minimap), or `/sb gui` |
+| The screen | `LirpriScreen` | flat veil over the game, the panel, sidebar (tabs, and at its bottom the hint "J or Esc closes" / "the build is paused while this is open"); opens with the key from Controls (category "Lirpri", default **J**: B is taken by Xaero's Minimap), or `/sb gui` |
 | Dashboard | `DashboardTab` | state-dependent buttons: Start / Pause + Stop / Resume + Stop / Try again + Stop / Build again |
 | Materials | `MaterialsTab` | grid of slots, search, 3 sorts, "Mark looked-at chest as source", the marked chests with a remove x each, the scaffold line |
-| Settings | `SettingsTab` (+ `HudLayoutMode`) | every setting of `SbConfig` in sections (General, Filters, Debug render, Planner, Clearing, Build, Restocking, Interface, HUD) as flat rows: label left (brighter when not at the default), control right - a switch (On / Off), a slider with a value box (click the value to type; the slider covers the usual range, the typed value the whole allowed one), a drop-down for a choice, a swatch with "#RRGGBB", a button that opens a list page (block lists and replace rules: entries with a remove x, an add box, matching block ids to click). The tooltip says what a setting does and its default; right-click puts one setting back; search box; "Reset all" (two clicks); footer button **Edit HUD layout**. Saved in `config/smartbuilder.json` (`SbConfig`) when it changes and when the screen closes |
+| Settings | `SettingsTab` (+ `HudLayoutMode`) | every setting of `SbConfig` in sections (General, Filters, Debug render, Planner, Clearing, Build, Restocking, Interface, HUD) as flat rows: label left (brighter when not at the default), control right - a switch (On / Off), a slider with a value box (click the value to type; the slider covers the usual range, the typed value the whole allowed one), a drop-down for a choice, a swatch with "#RRGGBB", a button that opens a list page (block lists and replace rules: entries with a remove x, an add box, matching block ids to click). The tooltip says what a setting does and its default; right-click puts one setting back; search box; "Reset all" (two clicks); footer button **Edit HUD layout**. Saved in `config/lirpri.json` (`SbConfig`) when it changes and when the screen closes |
 | Tweaks | `TweaksTab` / `TweakEditor` | raw schematic block types with icons/counts, searchable icon picker, labelled replacement warnings, wood/colour palette previews, ignore categories and per-block Skip/Keep, inclusive X/Y/Z selection sliders (Y = layer range), Undo and Reset. Writes existing per-schematic filters; an active build must be stopped before editing. |
 | Problems | `ProblemsTab` | session manual steps, fluid/redstone refusals, stuck/given-up blocks and missing materials from the shared stock count. Show me draws a temporary beam/outline; Copy coords uses the clipboard; Confirm seal calls the existing approval action. |
 | Presets | `PresetsTab` / `Presets` | Safe server restores default verification/server timing; Fast single-player selects 5-tick verification; Quiet disables sounds/toasts; save/load numbered owner presets containing settings and HUD layout. Active builds must be stopped first. |
 | History | `PlaceholderTab` | named, "coming soon", one honest sentence about what will be there |
-| HUD stack | `HudStack` (drawn on Fabric API's `HudRenderCallback`, on raw window pixels via `render/RawGui`) | three flat panels of one width (156 GUI px): PROGRESS, INFO, COLLECT LIST; **top right by default**, one under the other with one gap and one shared edge (`HudLayout.follow`). Their place is `ui/core/HudPlacements` (anchor, offset in GUI px, whole-number scale 1-4, shown, "stack under previous"), kept in `config/smartbuilder.json` and edited in **Settings > Edit HUD layout** (`HudLayoutMode`: drag, snap to the window edges / centre lines / the other panels, arrow keys nudge, Smaller / Bigger, Stacked, Shown, Reset, Done). Settings: `hud-style` (MINIMAL / DETAILED), `hud-hide-when-no-build`, `hud-missing-items`, `hud-collect-rows`. The panels read only the model |
+| HUD stack | `HudStack` (drawn on Fabric API's `HudRenderCallback`, on raw window pixels via `render/RawGui`) | three flat panels of one width (156 GUI px): PROGRESS, INFO, COLLECT LIST; **top right by default**, one under the other with one gap and one shared edge (`HudLayout.follow`). Their place is `ui/core/HudPlacements` (anchor, offset in GUI px, whole-number scale 1-4, shown, "stack under previous"), kept in `config/lirpri.json` and edited in **Settings > Edit HUD layout** (`HudLayoutMode`: drag, snap to the window edges / centre lines / the other panels, arrow keys nudge, Smaller / Bigger, Stacked, Shown, Reset, Done). Settings: `hud-style` (MINIMAL / DETAILED), `hud-hide-when-no-build`, `hud-missing-items`, `hud-collect-rows`. The panels read only the model |
 | Progress panel | `BuildHud` | name, %, bar, blocks, time left (or "paused") |
 | Info panel | `InfoHud` + `model/InfoText` | what it does / why it waits / what it did last ("Game menu open" + "Was: placing Observer"), then the items it is short of (left out while the collect list is on the screen: a fact is said once) |
 | Collect list | `CollectHud` + `core/CollectList` | "Show on HUD" / key **K**: the items short EVERYWHERE (not in the inventory, not in a shulker box carried, not in a known chest) with icon, name, how many; follows the live count, ticks items off (a 7 x 6 pixel tick drawn from pixels), says so with a toast and hides itself 2.5 s after the last one |
-| Toasts | `UiHooks` + `ToastView` (the HUD pass) | top right BELOW the HUD stack, or beside it (on its left) when less than 56 GUI px are left under it (`HudLayout.toastSpot`; gliding when the stack moves), at most 3, newest on top, a coloured stripe at the left, up to 3 lines of detail in whole words, 4 s; also drawn above the SmartBuilder screen |
+| Toasts | `UiHooks` + `ToastView` (the HUD pass) | top right BELOW the HUD stack, or beside it (on its left) when less than 56 GUI px are left under it (`HudLayout.toastSpot`; gliding when the stack moves), at most 3, newest on top, a coloured stripe at the left, up to 3 lines of detail in whole words, 4 s; also drawn above the Lirpri screen |
 | Sounds | `UiHooks` | vanilla button click, note-block chime (finished), bass (problem); quiet; module settings `sounds`, `sound-volume` |
 
 ## 8. Adding to the interface
 
-* **A tab:** write a `ScreenTab` (it gets `Px, UiInput, content Box, Tip`), add its name to `TABS` in `SmartBuilderScreen`; replace a `PlaceholderTab`. Put its
+* **A tab:** write a `ScreenTab` (it gets `Px, UiInput, content Box, Tip`), add its name to `TABS` in `LirpriScreen`; replace a `PlaceholderTab`. Put its
   row arithmetic in `Layouts` (pure Java) with a test in `UiLayoutTest`.
 * **A notice:** `UiEvents.post(Toast.Kind.X, "plain words")` - it becomes a toast, a line in the Dashboard's event list and (start / finish / problem) a quiet
   sound. Write for a player with no technical knowledge: no class names, no codes, say what happened and what to do (`UiBridge.friendly`). **A chat line** goes through
   `ui/Chat` only (`Chat.say` also puts it in the events list, `Chat.chatOnly` when a toast already told it): by default NOTHING is written to the chat (module setting
   `chat-messages`: OFF / ERRORS / ALL); the answer to a typed command (`Chat.asReply`) is always written.
 * **Words (the 2026-10-03 rules):** never a class name or a code - a screen that paused the build is named with `execute/ScreenWords` ("game menu open", "inventory open",
-  "SmartBuilder menu open", matched with `instanceof`, because the owner's game has intermediary class names); **a fact is said once** - the state word ("Paused") belongs
+  "Lirpri menu open", matched with `instanceof`, because the owner's game has intermediary class names); **a fact is said once** - the state word ("Paused") belongs
   to the progress panel and the Dashboard header, so the info panel / Dashboard say the REASON and the last real action, never "Doing: Paused"; a toast's detail is written
   to fit 3 lines (about 85 characters) and the events list wraps an event to whole lines or leaves it out - it is never cut in the middle of a sentence.
 * **A number on the screen:** add it to `BuildView` / `UiModel`; a widget never reads the session or the world itself.
@@ -176,7 +176,7 @@ Stage 8 fluid approval uses the Dashboard's primary button: **Confirm seal** (or
 * History remains a placeholder (Part 3).
 * The vanilla font has one bold weight and no real ellipsis character: cut text ends in "...".
 * The screenshot run checks the size and GUI scale of each picture, not WHICH screen is on it. In one pass two pictures at 1920x1080 / scale 2 showed another menu
-  and an empty world instead of the SmartBuilder screen (a key press reached the window while the machine was in use); the next pass was right. After every pass:
+  and an empty world instead of the Lirpri screen (a key press reached the window while the machine was in use); the next pass was right. After every pass:
   open the pictures and look - the first pass after a change is never evidence by itself (LESSONS.md R84).
 
 ## Interface Part 2: filter and file contracts

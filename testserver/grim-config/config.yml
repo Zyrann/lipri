@@ -1,4 +1,4 @@
-# GrimAC main configuration (SmartBuilder test server: GrimAC 2.3.73's defaults with verbose.print-to-console: true and check-for-updates: false)
+# GrimAC main configuration (Lirpri test server: GrimAC 2.3.73's defaults with verbose.print-to-console: true and check-for-updates: false)
 # Source code: https://github.com/MWHunter/Grim
 # Copyright 2025 DefineOutside and contributors, Licensed under GPLv3.
 # Modified binaries, or plugins with copied grim code, must be private,
@@ -16,7 +16,7 @@ alerts:
         receive: false
 
 verbose:
-    # SmartBuilder test server: every flag with its details is printed in the console
+    # Lirpri test server: every flag with its details is printed in the console
     print-to-console: true
 
 check-for-updates: false

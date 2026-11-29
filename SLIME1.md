@@ -9,14 +9,14 @@ Prism schematics directory. The original is never modified.
 ## Observed before changes
 
 Owner log archived locally as `build/slime1-owner-before.log` (20:00–20:09).
-Frequent SmartBuilder ticks took 60–80 ms. Soul campfires repeatedly failed their
+Frequent Lirpri ticks took 60–80 ms. Soul campfires repeatedly failed their
 native placement prediction from planned stands.
 
 Native baseline: `build/slime1-baseline.out`, `.result.txt`, `.trace.csv`, `.jfr`.
 This is a FAILED run, not acceptance. It paused at 155/564 because the scaffold
 reserve ignored three existing scaffold blocks which the plan could recover.
 3,493 recorded ticks: p99 98.79 ms, maximum 128.41 ms, 156 over 50 ms.
-JFR's largest SmartBuilder render-thread sample group was
+JFR's largest Lirpri render-thread sample group was
 `BlockRulesMapper.faceCoverage` (327 samples in the first live dump):
 `VoxelShape.getBoundingBoxes()` rebuilt the same list at each of 768 sample points.
 Repeated mapping also happened in the live click solver's interactive-block query.
@@ -88,8 +88,8 @@ Matched first 3,493 recorded ticks (`build/slime1-response-1-first3493.json`):
 
 | Measurement (ms) | Baseline | Current live sample |
 |---|---:|---:|
-| SmartBuilder tick p99 (sorted index) | 98.33 | 3.26 |
-| SmartBuilder ticks over 50 ms | 156 | 1 |
+| Lirpri tick p99 (sorted index) | 98.33 | 3.26 |
+| Lirpri ticks over 50 ms | 156 | 1 |
 | Frame interval p99 | 110.162 | 20.212 |
 | Frame intervals over 50 ms | 163 | 5 |
 

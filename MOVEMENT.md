@@ -1,12 +1,12 @@
-# SmartBuilder movement (Stage 4) - how the player walks by himself
+# Lirpri movement (Stage 4) - how the player walks by himself
 
 The player is taken to every standing spot of the plan by the addon itself, with the game's normal inputs only: the movement keys
 (forward / back / left / right, jump, sprint, sneak) pressed through the real key bindings, and the view turned like a mouse. Nothing
 sets the position or the velocity, no packet is made by hand, the tick rate is never touched. So everything the client does is
 something a person at a keyboard can do, and the client stays in step with the server (no rubber-banding, no refused clicks).
 
-Packages: `com.smartbuilder.walk` (pure Java, no Minecraft classes, unit-tested against a model of the vanilla physics) and, in
-`com.smartbuilder.execute`, the thin game-facing adapter (`Walker`, `LiveGrid`, `Keys`, `PickupAction`).
+Packages: `com.lirpri.walk` (pure Java, no Minecraft classes, unit-tested against a model of the vanilla physics) and, in
+`com.lirpri.execute`, the thin game-facing adapter (`Walker`, `LiveGrid`, `Keys`, `PickupAction`).
 
 ## 1. One graph for planner and walker
 
@@ -79,7 +79,7 @@ there. (The trek - a one-way drop, a trench, water - is not part of the planning
 There is ONE way of moving, the careful one. (Until Task B there were three profiles - CAREFUL, NORMAL, FAST - and an AUTO choice that picked
 FAST in single-player and CAREFUL on a server. The owner decided to keep only CAREFUL: a build looks the same everywhere, and nothing is tuned
 for speed at the cost of looking like a person. The module setting `profile` is gone. The unit tests still run the walker and the aim with
-two faster sets of numbers, `src/test/java/com/smartbuilder/walk/TestProfiles.java`, so the algorithms are proven for a range of speeds; no other
+two faster sets of numbers, `src/test/java/com/lirpri/walk/TestProfiles.java`, so the algorithms are proven for a range of speeds; no other
 set is shipped. The old profiles are in git history, commit `4750135` and earlier.)
 
 | | CAREFUL |
@@ -167,7 +167,7 @@ teleports to the start of each scenario, never the builds.
 
 ## 11. Smoothness: how the camera and the walking are moved (Stage 4 smoothness pass)
 
-**Measure first.** The setting `movement-trace` (self-test: always on) writes `smartbuilder\logs\trace-<time>.csv`: a row for every rendered
+**Measure first.** The setting `movement-trace` (self-test: always on) writes `Lirpri\logs\trace-<time>.csv`: a row for every rendered
 frame (camera yaw / pitch, player position, frame time, partial tick, the entity's yaw and previous yaw), every tick (keys, position, velocity,
 yaw and previous yaw, waypoint and steering point, server corrections), every movement packet sent, and events (jump with its reason, route,
 re-route, stuck, correction). `python tools\analyze_trace.py <file>` turns it into numbers; `--compare before.json after.json` prints both.
@@ -232,7 +232,7 @@ After the change there is one movement style (section 5) and these are the numbe
 
 Note on the 632 deg/s / 10.3 degree / 3 overshoots in the Grim brewer trace: they are one 0.3 s stretch at step 14 in which the view swung 107 degrees while the
 aim curve the head had planned only wanted 16 degrees. The head noticed that the view was not where it had put it in EVERY frame of that stretch (it re-planned from
-the real view each time), so something other than SmartBuilder was turning it - most likely the real mouse of whoever sat at the machine.
+the real view each time), so something other than Lirpri was turning it - most likely the real mouse of whoever sat at the machine.
 The trace now marks such moments (`OUTSIDE-MOVE`, and the analyzer counts them: `B_outside_moves`, `B_speed_max_deg_s_excluding_outside_moves`), so the next one can
 be told at a glance. Without that stretch the same trace peaks at 270.2 deg/s.
 
@@ -302,11 +302,11 @@ is walking between stands and what the blocks force.
 
 ```
 gradlew runSelftest -Ponly=farm+full,brewer                 the two real builds (movement-trace is on in the self-test)
-python tools\analyze_trace.py <run-selftest\smartbuilder\logs\trace-....csv>            all numbers of one build
+python tools\analyze_trace.py <run-selftest\Lirpri\logs\trace-....csv>            all numbers of one build
 python tools\analyze_trace.py --json out.json <trace>  and  --compare before.json after.json
 ```
 `tools\baseline\before-taskB-*.json` and `after-taskB-*.json` are the numbers of the table above. In Prism: switch `movement-trace` on in the module's Build
-settings, build, and send `smartbuilder\logs\trace-<time>.csv`.
+settings, build, and send `Lirpri\logs\trace-<time>.csv`.
 
 ## 13. Speed pass (2026-09-28): the owner found the careful movement "insane slow"
 

@@ -1,7 +1,7 @@
-# SmartBuilder planner (Stage 2) - how it works, how to test it
+# Lirpri planner (Stage 2) - how it works, how to test it
 
-Package `com.smartbuilder.planner` (zero Minecraft imports; `PlannerPurityTest` scans the sources and fails if one appears).
-The Minecraft-facing part is only `com.smartbuilder.export` (block state -> `BlockRules`) and the `/sb export` command.
+Package `com.lirpri.planner` (zero Minecraft imports; `PlannerPurityTest` scans the sources and fails if one appears).
+The Minecraft-facing part is only `com.lirpri.export` (block state -> `BlockRules`) and the `/sb export` command.
 How every orientation rule follows from the game's code, and the real-placement proof for each: **ORIENTATION.md**.
 
 ## The idea in plain words
@@ -76,7 +76,7 @@ the new block closes its exit), the same block is tried again from a spot that s
 The end-of-plan cleanup checks the same before every pillar-down step. The second-chance pass for MANUAL blocks is repeated after
 each cleanup while it still helps (scaffolding built to rescue one block can stand in the way of the next).
 
-**Cost-based choice** (`PlannerConfig.Efficiency`, also settings of the SmartBuilder module, group "Planner"). The next 12
+**Cost-based choice** (`PlannerConfig.Efficiency`, also settings of the Lirpri module, group "Planner"). The next 12
 candidates of the current phase (in the usual order) are compared by the work each is for the player from where he is now:
 | weight | default | per |
 |---|---|---|
@@ -200,7 +200,7 @@ only in ticks where the executor itself mined. Dirt and grass block turn into ea
 each other (reported as NATURAL).
 
 **Resume** after a relog or restart always re-reads the world and plans again; the saved step index is never used. The progress
-file (`smartbuilder/progress/<placement>.json`) only holds this build's scaffold positions: nothing else is ever broken.
+file (`Lirpri/progress/<placement>.json`) only holds this build's scaffold positions: nothing else is ever broken.
 
 ## Stage 4: what changed in the planner for walking (see MOVEMENT.md for the walker itself)
 
@@ -506,7 +506,7 @@ other block. The open pits are in the progress file, so even a restart of the ga
 `watch/LeftItem` + `watch/LeftReport`: everything left for the owner, with coordinates, block, reason (one of the eight, or CREATIVE_ONLY / PIT_OPEN / LEFT_LYING /
 SCAFFOLD_LEFT / TERRAIN_LEFT) and what to do ("place a Light block of level 15", "close the gap the water would escape through, then fill it with a water bucket"). It
 goes to the chat (the coordinates are click-to-copy links, Minecraft's own `COPY_TO_CLIPBOARD` click event; `/sb left` prints it again) and to
-`smartbuilder/reports/left-for-you-<name>-<time>.txt`. The HUD's first line: progress %, blocks done/total, step x/y, the current PHASE and the ETA from the measured speed
+`Lirpri/reports/left-for-you-<name>-<time>.txt`. The HUD's first line: progress %, blocks done/total, step x/y, the current PHASE and the ETA from the measured speed
 (`watch/SpeedMeter`: running ticks per step over the last 40 steps; "measuring" before 6 steps); then the current action, the next spot and, while a block is
 failing, `STUCK <kind> at x,y,z (try n of 3): ...`. A missing item stops the build with the exact item and count and it goes on BY ITSELF when the inventory has the
 whole count again (also when a re-plan in the middle of a build finds the materials short: it waits, it does not fail; only the very first plan still fails).

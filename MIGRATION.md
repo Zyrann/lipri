@@ -1,6 +1,6 @@
-# MIGRATION.md - SmartBuilder without Meteor Client and without Baritone
+# MIGRATION.md - Lirpri without Meteor Client and without Baritone
 
-SmartBuilder was a Meteor Client addon. It is now a **standalone Fabric mod** that needs only **Fabric API + Litematica + MaLiLib**
+Lirpri was a Meteor Client addon. It is now a **standalone Fabric mod** that needs only **Fabric API + Litematica + MaLiLib**
 (Minecraft 1.21.1, Fabric Loader 0.19.2). This was a pure migration: the planner, the executor, the walker, the aim, the clicking and the
 restock code are untouched - only what they plugged into changed. Section 1 is the inventory that was written BEFORE any code changed;
 section 2 is what happened to each item; sections 3-5 are the checks.
@@ -11,22 +11,22 @@ section 2 is what happened to each item; sections 3-5 are the checks.
 
 | # | What the code used | Where | What it did for us |
 |---|---|---|---|
-| 1 | `Module`, `Modules`, `Category`, `Settings`, `SettingGroup`, `Setting`, `BoolSetting`, `IntSetting`, `DoubleSetting`, `EnumSetting`, `ColorSetting`, `BlockListSetting`, `StringListSetting`, `SettingColor`, `Color` | `module/SmartBuilderModule` (51 settings in 8 groups), read everywhere through `Modules.get().get(SmartBuilderModule.class)` (`BuildSession`, `UiConfig`, `UiModel`, `UiActions`, `FilteredTargets`, the three command classes, the dev harness) | the settings store, its file (`meteor-client/modules.nbt`), its GUI, the on/off switch of the debug outlines |
-| 2 | `Commands.add`, `Command` (`info/warning/error`, `literal`, `SINGLE_SUCCESS`), `Commands.dispatch` | `command/SmartBuilderCommand`, `FilterCommands`, `SourceCommands`; the dev harness types commands with `Commands.dispatch("sb ...")` | the `.sb ...` chat commands (Brigadier already; only the registration, the reply writer and the source type were Meteor's) |
-| 3 | `MeteorClient.EVENT_BUS` + `@EventHandler` + `TickEvent.Pre/Post` | `BuildSession` (the executor tick, the trace tick), `SmartBuilderModule` (outline refresh), `UiHooks` | the 20 Hz heartbeat of everything |
+| 1 | `Module`, `Modules`, `Category`, `Settings`, `SettingGroup`, `Setting`, `BoolSetting`, `IntSetting`, `DoubleSetting`, `EnumSetting`, `ColorSetting`, `BlockListSetting`, `StringListSetting`, `SettingColor`, `Color` | `module/LirpriModule` (51 settings in 8 groups), read everywhere through `Modules.get().get(LirpriModule.class)` (`BuildSession`, `UiConfig`, `UiModel`, `UiActions`, `FilteredTargets`, the three command classes, the dev harness) | the settings store, its file (`meteor-client/modules.nbt`), its GUI, the on/off switch of the debug outlines |
+| 2 | `Commands.add`, `Command` (`info/warning/error`, `literal`, `SINGLE_SUCCESS`), `Commands.dispatch` | `command/LirpriCommand`, `FilterCommands`, `SourceCommands`; the dev harness types commands with `Commands.dispatch("sb ...")` | the `.sb ...` chat commands (Brigadier already; only the registration, the reply writer and the source type were Meteor's) |
+| 3 | `MeteorClient.EVENT_BUS` + `@EventHandler` + `TickEvent.Pre/Post` | `BuildSession` (the executor tick, the trace tick), `LirpriModule` (outline refresh), `UiHooks` | the 20 Hz heartbeat of everything |
 | 4 | `PacketEvent.Send` / `PacketEvent.Receive` | `Acks` (server acknowledgements of clicks), `BuildSession.onPacketSent` (movement trace) | seeing every packet the client sends and the one the server answers a click with |
 | 5 | `GameLeftEvent` | `BuildSession.onGameLeft` | pause + save when the world is left |
-| 6 | `Render3DEvent` + `Renderer3D.box(...)` + `ShapeMode` | `SmartBuilderModule` (debug outlines of missing / wrong blocks), `BuildSession.onRender` (next standing spot, click point, target block) | boxes in the world, drawn through walls |
+| 6 | `Render3DEvent` + `Renderer3D.box(...)` + `ShapeMode` | `LirpriModule` (debug outlines of missing / wrong blocks), `BuildSession.onRender` (next standing spot, click point, target block) | boxes in the world, drawn through walls |
 | 7 | `Render2DEvent`, `NametagUtils.to2D`, `Utils.getWindowWidth/Height` | `UiHooks` (toasts) | 2D drawing after the game's HUD. (The floating panel above the schematic and the world-to-screen projection that came with it were removed in Stage 8 Part 0.) |
-| 8 | the HUD system: `Hud`, `HudElement`, `HudElementInfo`, `HudGroup`, `HudRenderer`, `HudBox`, `XAnchor`, `YAnchor`, Meteor's HUD editor, `hud.nbt` | `ui/hud/StackedHud`, `BuildHud`, `InfoHud`, `CollectHud`, `HudStack`, `SmartBuilder.HUD_GROUP`, `UiHooks.init`, dev harness (`UiShots`, `UiSelfTest`, `UiFarmProbe`) | the three-panel HUD stack: where it sits, its per-panel settings, the editor in which the owner moves it |
+| 8 | the HUD system: `Hud`, `HudElement`, `HudElementInfo`, `HudGroup`, `HudRenderer`, `HudBox`, `XAnchor`, `YAnchor`, Meteor's HUD editor, `hud.nbt` | `ui/hud/StackedHud`, `BuildHud`, `InfoHud`, `CollectHud`, `HudStack`, `Lirpri.HUD_GROUP`, `UiHooks.init`, dev harness (`UiShots`, `UiSelfTest`, `UiFarmProbe`) | the three-panel HUD stack: where it sits, its per-panel settings, the editor in which the owner moves it |
 | 9 | `Rotations.rotate(yaw, pitch, priority, null)` | `execute/Aim` (once per tick, with the view the player really has) | sending the tick's rotation in the movement packet (see 2.7: with one request per tick it is a no-op) |
 | 10 | `InvUtils.swap(slot, false)`, `InvUtils.move().from(i).toHotbar(j)` | `execute/Hands` | selecting a hotbar slot (and telling the server), moving a stack from the main inventory to the hotbar |
 | 11 | `ChatUtils.infoPrefix/warningPrefix/errorPrefix/sendMsg` | `ui/Chat`, `ui/hud/HudStack` | writing a line to the chat |
-| 12 | `MeteorAddon` entry point (`"meteor"` entrypoint in `fabric.mod.json`), `onRegisterCategories`, `getPackage`, the `"meteor-client:color"` custom value, `"meteor-client": ">=0.5.8"` in `depends` | `SmartBuilderAddon`, `fabric.mod.json` | being loaded; a Meteor category; the key had to be registered from a second `client` entry because Meteor starts addons too late (UI-1) |
+| 12 | `MeteorAddon` entry point (`"meteor"` entrypoint in `fabric.mod.json`), `onRegisterCategories`, `getPackage`, the `"meteor-client:color"` custom value, `"meteor-client": ">=0.5.8"` in `depends` | `LirpriAddon`, `fabric.mod.json` | being loaded; a Meteor category; the key had to be registered from a second `client` entry because Meteor starts addons too late (UI-1) |
 | 13 | `meteordevelopment.meteorclient.gui.WidgetScreen` | `execute/ScreenWords` | naming the screen that paused a build ("Meteor menu") |
 | 14 | the mining hook | `mixin/ClientPlayerInteractionManagerMixin` | **already our own mixin** (it only *cites* Meteor's as precedent); `MiningHold` is ours |
 | 15 | Meteor's maven repositories + `modImplementation "meteordevelopment:meteor-client"`, the `-PwithBaritone` runtime block + the `babbaj` repository | `build.gradle`, `gradle.properties` (`meteor_version`) | compiling and running |
-| 16 | **Baritone** (by reflection, mod ids `baritone` / `baritone-meteor`) | `execute/BaritoneBridge`, `OptionalMods`, `BuildSession.approachOrPlan/baritoneTick/releaseAll/onGameLeft`, `ExecSettings` (`useBaritone`, `baritoneMinDistance`), settings `use-baritone-if-present` and `baritone-min-distance`, `SmartBuilder.environmentLines`, `.sb status`, the dev flags `-PwithBaritone` / `-Pbaritonetest`, the docs | the optional long walk from far away to the build |
+| 16 | **Baritone** (by reflection, mod ids `baritone` / `baritone-meteor`) | `execute/BaritoneBridge`, `OptionalMods`, `BuildSession.approachOrPlan/baritoneTick/releaseAll/onGameLeft`, `ExecSettings` (`useBaritone`, `baritoneMinDistance`), settings `use-baritone-if-present` and `baritone-min-distance`, `Lirpri.environmentLines`, `.sb status`, the dev flags `-PwithBaritone` / `-Pbaritonetest`, the docs | the optional long walk from far away to the build |
 | 17 | tests that name Meteor | `PlannerPurityTest`, `UiModelTest` (forbidden-package lists), `BuildLogTest`, `TestProfiles` (comments) | purity checks |
 | 18 | docs | `CLAUDE.md`, `UI.md`, `VERSIONS.md`, `MOVEMENT.md`, `PLANNER.md`, `FILTERS.md`, `RESTOCK.md`, `ORIENTATION.md`, `LESSONS.md` | `.sb` commands, "Meteor module", "Meteor's HUD editor", Baritone settings |
 
@@ -43,11 +43,11 @@ Meteor behaviours the code depended on without importing them (found by reading 
 
 ## 2. What replaced each item
 
-### 2.1 Settings - `com.smartbuilder.config`
+### 2.1 Settings - `com.lirpri.config`
 
-`SbConfig` (was `SmartBuilderModule`) owns the same 51 settings under the same names, groups, defaults, ranges and slider ranges. Types:
+`SbConfig` (was `LirpriModule`) owns the same 51 settings under the same names, groups, defaults, ranges and slider ranges. Types:
 `BoolSetting`, `IntSetting`, `DoubleSetting`, `EnumSetting`, `ColorSetting`, `BlockListSetting`, `StringListSetting` (`config/Setting*.java`, no Minecraft
-code except the block list's registry lookup). Stored as JSON in **`<game dir>/config/smartbuilder.json`** (only changed values are written; unknown
+code except the block list's registry lookup). Stored as JSON in **`<game dir>/config/lirpri.json`** (only changed values are written; unknown
 or out-of-range values are repaired on load: a broken file never stops the game). A change is saved at once.
 
 Two things that were Meteor's and have no equal outside Meteor, stated honestly:
@@ -59,18 +59,18 @@ Two things that were Meteor's and have no equal outside Meteor, stated honestly:
   Meteor's HUD editor. `style`, `hide-when-no-build`, `missing-items` and `max-rows` are ordinary settings in the new **HUD** group (the two
   `hide-when-no-build` of the progress and info panel are one setting); `scale` and `stack-under-previous` are per panel and are edited in the layout mode (2.5).
 
-**One-time migration** (`config/MeteorMigration`): when `config/smartbuilder.json` does not exist yet and `<game dir>/meteor-client/modules.nbt` does, the
-values of the module `smart-builder` (and the SmartBuilder HUD elements of `hud.nbt`: anchors, offsets, scale, stack flag, style...) are copied into the new
-file, once. The Meteor files are only READ, never changed. After that Meteor's files are ignored. The file `config/smartbuilder.json` records `"migratedFrom"`.
+**One-time migration** (`config/MeteorMigration`): when `config/lirpri.json` does not exist yet and `<game dir>/meteor-client/modules.nbt` does, the
+values of the module `smart-builder` (and the Lirpri HUD elements of `hud.nbt`: anchors, offsets, scale, stack flag, style...) are copied into the new
+file, once. The Meteor files are only READ, never changed. After that Meteor's files are ignored. The file `config/lirpri.json` records `"migratedFrom"`.
 
 ### 2.2 Commands - `/sb ...` (Fabric client commands)
 
-`SmartBuilderCommand`, `FilterCommands`, `SourceCommands` register one Brigadier tree on `ClientCommandManager` (`ClientCommandRegistrationCallback`,
+`LirpriCommand`, `FilterCommands`, `SourceCommands` register one Brigadier tree on `ClientCommandManager` (`ClientCommandRegistrationCallback`,
 Fabric API `fabric-command-api-v2`): `/sb plan | materials | export | status | left | start [confirm-tnt] | pause | resume | stop | step | gui | ignore ... |
 replace ... | source ...`. The subcommands, the arguments, the block-id tab completion and every handler are the same code as before; the replies still go
 through `ui/Chat.asReply`. Everything the code says to the player now says `/sb` instead of `.sb`. `CommandOut` replaces Meteor's `Command.info/warning/error`.
 
-### 2.3 Events - `com.smartbuilder.event.Ev`
+### 2.3 Events - `com.lirpri.event.Ev`
 
 One place registers with Fabric API once and fans out to listeners that can be added AND removed (a build subscribes while it runs):
 `ClientTickEvents.START_CLIENT_TICK` / `END_CLIENT_TICK` (was `TickEvent.Pre/Post`), `WorldRenderEvents.LAST` (was `Render3DEvent`),
@@ -83,7 +83,7 @@ Two injections on the same methods Meteor used (`send(Packet, PacketCallbacks)` 
 
 ### 2.5 HUD - `ui/hud/*`, our own layer
 
-`HudSystem` draws the three panels on `HudRenderCallback`. Their place is stored in `config/smartbuilder.json` (`"hud"`): per panel an anchor (left /
+`HudSystem` draws the three panels on `HudRenderCallback`. Their place is stored in `config/lirpri.json` (`"hud"`): per panel an anchor (left /
 centre / right x top / centre / bottom), an offset in GUI pixels from that edge, a whole-number scale, and (for the second and third panel) "stack under
 the one above". **Edit HUD layout** (a button in SETTINGS > HUD, key-free, click to enter, Esc or Done to leave) shows the three panels with the demo
 farm, lets you drag them (snapping to the window edges, to the window's centre lines and to each other, in whole GUI pixels), change a panel's scale,
@@ -116,7 +116,7 @@ which is what a mouse does.
 
 ### 2.9 Chat - `ui/Chat`
 
-`MinecraftClient.inGameHud.getChatHud().addMessage(Text)` with the same `[SmartBuilder]` prefix and the same colours (grey, yellow, red); the policy
+`MinecraftClient.inGameHud.getChatHud().addMessage(Text)` with the same `[Lirpri]` prefix and the same colours (grey, yellow, red); the policy
 (`chat-messages`: OFF / ERRORS / ALL, replies always) is unchanged.
 
 ### 2.10 World-to-screen - removed
@@ -135,7 +135,7 @@ A walk of 40+ blocks now always uses the own A* walker, as it already did with t
 * `build.gradle`: no Meteor / babbaj repositories, no Meteor dependency, no Baritone block. New task **`verifyNoMeteor`** (part of `check`, so of `build`,
   and a dependency of `deployToPrism`): reads every class file of the main output AND the remapped jar and fails if any constant-pool string starts a
   class or package of `meteordevelopment` or `baritone` (both `/` and `.` forms), and fails if `fabric.mod.json` / a mixin config mentions Meteor or Baritone.
-* `fabric.mod.json`: one `client` entry point (`SmartBuilderClient`), no `meteor` entry point, no `custom` Meteor colour; `depends`: `fabricloader`,
+* `fabric.mod.json`: one `client` entry point (`LirpriClient`), no `meteor` entry point, no `custom` Meteor colour; `depends`: `fabricloader`,
   `fabric-api`, `minecraft`, `java`, `litematica`, `malilib`.
 * `gradle.properties`: `meteor_version` removed. `VERSIONS.md`, `CLAUDE.md`, the other docs and a new `README.md` updated.
 
@@ -191,8 +191,8 @@ The full `runServertest` is NOT a clean pass:
 * **Production names.** The new mixins in the release jar carry the game's production (intermediary) names inside their annotations (`method_10752` = `ClientConnection.send`,
   `method_10770` = `channelRead0`, `method_10759` = `handlePacket`, `method_18096` = `MinecraftClient.disconnect`, `field_1687` = `world`, `method_2911` = `syncSelectedSlot`), as the
   old jar's mixin had: Loom remaps them inside the class files, there is no refmap file (checked in both jars).
-* **Your real Meteor files** (a COPY of `meteor-client\modules.nbt` / `hud.nbt` and `smartbuilder\ui.properties`; the originals were never touched) go through the migration: your
-  `smart-builder` module had nothing but defaults (module off), so `config/smartbuilder.json` will say `"migratedFrom": "meteor-client/modules.nbt"` and nothing else; your HUD file holds
+* **Your real Meteor files** (a COPY of `meteor-client\modules.nbt` / `hud.nbt` and `Lirpri\ui.properties`; the originals were never touched) go through the migration: your
+  `smart-builder` module had nothing but defaults (module off), so `config/lirpri.json` will say `"migratedFrom": "meteor-client/modules.nbt"` and nothing else; your HUD file holds
   the first interface version's single panel at the top left, which the old code would have replaced by the new stack at the next start - so the default stack (top right) it is.
   This check found that Meteor writes its files as PLAIN NBT, not gzip: the reader accepts both now (and the tests write the real format).
 * **Rotation / Baritone / Meteor-only behaviour.** Nothing is left to compare: the walk-to-the-build of 40+ blocks was Baritone only when the setting was on (it was off); it is the own walker
@@ -200,29 +200,29 @@ The full `runServertest` is NOT a clean pass:
 
 ## 4. Starting with Meteor ABSENT and PRESENT
 
-* **Absent** is every dev run: the game starts with Fabric API, Litematica, MaLiLib and SmartBuilder only (its startup lines: `Litematica 0.19.61, MaLiLib 0.21.10`; no `meteor-client` among the 57 loaded mods, Fabric API's modules counted), the small scenario (253 checks), the full self-test, the interface pass and the server runs all went through it.
-* **Present:** `gradlew runSelftest -PextraMod=<copy of your Meteor-Client-Mod-Fabric-1.21.1.jar> -Ponly=observer`: 58 mods loaded (`meteor-client 0.5.8` and `smartbuilder 0.1.0` among them), both
-  initialised, **253 checks PASS, 0 FAIL**, SmartBuilder's key (J) has no clash, no mixin conflict. The only warning in the log is Meteor's own: its Baritone mixin target is missing (there is no
+* **Absent** is every dev run: the game starts with Fabric API, Litematica, MaLiLib and Lirpri only (its startup lines: `Litematica 0.19.61, MaLiLib 0.21.10`; no `meteor-client` among the 57 loaded mods, Fabric API's modules counted), the small scenario (253 checks), the full self-test, the interface pass and the server runs all went through it.
+* **Present:** `gradlew runSelftest -PextraMod=<copy of your Meteor-Client-Mod-Fabric-1.21.1.jar> -Ponly=observer`: 58 mods loaded (`meteor-client 0.5.8` and `lirpri 0.1.0` among them), both
+  initialised, **253 checks PASS, 0 FAIL**, Lirpri's key (J) has no clash, no mixin conflict. The only warning in the log is Meteor's own: its Baritone mixin target is missing (there is no
   Baritone in the dev game).
 * **What this is not:** your Prism instance with its other mods (Meteor and its six addons, Baritone, Xaero, ...). I cannot start Prism from here. The dev game is the same Minecraft 1.21.1,
   Fabric Loader 0.19.2, Fabric API 0.116.12, Litematica 0.19.61, MaLiLib 0.21.10, so the first start in Prism is the last check - steps below.
-* `deployToPrism`, dry run against a scratch folder with decoys: it removed only the old `smartbuilder-0.0.9.jar`, left `Meteor-Client-Mod-Fabric-1.21.1.jar`, `smart-printer-addon-1.0.0.jar` and
-  another mod untouched, copied only `smartbuilder-0.1.0.jar`, and printed that Meteor can stay or go.
+* `deployToPrism`, dry run against a scratch folder with decoys: it removed only the old `lirpri-0.0.9.jar`, left `Meteor-Client-Mod-Fabric-1.21.1.jar`, `smart-printer-addon-1.0.0.jar` and
+  another mod untouched, copied only `lirpri-0.1.0.jar`, and printed that Meteor can stay or go.
 
 ## 5. For the owner (Windows, PowerShell, in `D:\Tools\lipriv2`)
 
 1. Close Minecraft completely (and the Prism instance window).
-2. Turn Meteor off if you want to see SmartBuilder alone: in Prism open the 1.21.1 instance > **Mods** and untick `Meteor-Client-Mod-Fabric-1.21.1.jar` (and the Meteor addons and Baritone if you like;
-   unticking renames them to `.disabled`, nothing is deleted). You can also leave everything as it is: SmartBuilder works with and without Meteor. Also disable `smart-printer-addon-1.0.0.jar` while testing
+2. Turn Meteor off if you want to see Lirpri alone: in Prism open the 1.21.1 instance > **Mods** and untick `Meteor-Client-Mod-Fabric-1.21.1.jar` (and the Meteor addons and Baritone if you like;
+   unticking renames them to `.disabled`, nothing is deleted). You can also leave everything as it is: Lirpri works with and without Meteor. Also disable `smart-printer-addon-1.0.0.jar` while testing
    (two builders at once can conflict).
 3. Install:
    ```powershell
    .\gradlew.bat deployToPrism
    ```
-   (about 6 minutes the first time; it deletes only the old `smartbuilder*.jar` in the mods folder and copies the new one.)
-4. Launch the 1.21.1 instance. In `logs\latest.log` the lines `Initializing SmartBuilder 0.1.0` and `SmartBuilder loaded: command '/sb' registered, key J opens the screen.` are the proof it started.
-5. In a world: press **J** (SmartBuilder screen), open the **Settings** tab, change something (for example a switch), close the screen and look at `config\smartbuilder.json` in the instance's
+   (about 6 minutes the first time; it deletes only the old `lirpri*.jar` in the mods folder and copies the new one.)
+4. Launch the 1.21.1 instance. In `logs\latest.log` the lines `Initializing Lirpri 0.1.0` and `Lirpri loaded: command '/sb' registered, key J opens the screen.` are the proof it started.
+5. In a world: press **J** (Lirpri screen), open the **Settings** tab, change something (for example a switch), close the screen and look at `config\lirpri.json` in the instance's
    `minecraft` folder: it holds exactly what you changed (and `"migratedFrom": "meteor-client/modules.nbt"` the first time).
 6. Type `/sb` in the chat (a slash, not a dot): the help; `/sb status`, `/sb plan`, `/sb materials` with a Litematica placement loaded; press Tab after `/sb ignore add cob` to see block ids complete.
 7. Settings > **Edit HUD layout**: drag a panel somewhere else, press Smaller / Bigger, **Reset**, **Done** (or Esc). Close and reopen the game: the layout stays.
-8. A real build: `/sb start` on a small schematic. If anything looks wrong, send `smartbuilder\logs\build-<time>.log` and `logs\latest.log`.
+8. A real build: `/sb start` on a small schematic. If anything looks wrong, send `Lirpri\logs\build-<time>.log` and `logs\latest.log`.

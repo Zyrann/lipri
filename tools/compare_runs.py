@@ -1,6 +1,6 @@
 """Compare two selftest / servertest result files scenario by scenario (the build-statistics lines).
 
-    python tools/compare_runs.py docs/migration-baseline/selftest-result-before.txt run-selftest/smartbuilder/selftest-result.txt
+    python tools/compare_runs.py docs/migration-baseline/selftest-result-before.txt run-selftest/Lirpri/selftest-result.txt
 
 For every build scenario it prints, before and after: blocks placed, steps, re-plans, building ticks, ticks per placed block and the total seconds (the "total"
 includes planning, which is real time: it differs from run to run with the machine's load; the TICKS are the game's own clock and are what the walking, aiming and

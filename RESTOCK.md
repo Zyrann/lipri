@@ -9,7 +9,7 @@ Everything here was checked in the real game (`gradlew runSelftest`) and on the 
 
 | Source | How it is chosen | Notes |
 |---|---|---|
-| Marked containers | `/sb source add` while looking at a chest / trapped chest / barrel / ender chest / shulker box | Saved per world in `smartbuilder/sources/<world>.json`. Any distance the walker can reach (the chunks in between must be loaded: render distance). |
+| Marked containers | `/sb source add` while looking at a chest / trapped chest / barrel / ender chest / shulker box | Saved per world in `Lirpri/sources/<world>.json`. Any distance the walker can reach (the chunks in between must be loaded: render distance). |
 | Nearby containers | module setting **use-nearby-containers** (default OFF), radius **nearby-container-radius** (default 16) | Any chest, barrel, ender chest or shulker box within the radius of the player, found through the loaded chunks' block entities. A trapped chest is never used this way. |
 | Shulker boxes in the inventory | module setting **use-shulkers-in-inventory** (default ON) | Put down, opened, emptied of what is needed, broken, picked up again (see below). Their contents are known without opening (the item carries them). |
 | Ender chest | an ender chest that is already placed (marked, or nearby) | Used like a chest. The builder never breaks one. |
@@ -72,7 +72,7 @@ containers hold, the build **stops and says the inventory is full of things the 
 ## Shulker boxes in the inventory
 
 1. A spot **outside the build** (its box plus a margin of 2, and the cells to clear), flat, with the cell above free and one more above that (the lid opens into it), no fluid next to it, within 12 blocks sideways and 9 blocks below the player (`RestockSpots.SEARCH`, `DEPTH`: Bone Bottem's walkway puts him 5 blocks up on the structure with the only flat ground at the bottom), reachable, with a clear click on the top of the block under it.
-2. The box is written to the **ledger** (`smartbuilder/sources/<world>-shulkers.json`) BEFORE it is placed; it is crossed out only when it is back in the inventory.
+2. The box is written to the **ledger** (`Lirpri/sources/<world>-shulkers.json`) BEFORE it is placed; it is crossed out only when it is back in the inventory.
 3. It is opened like a chest and emptied of what the plan needs (one slot of the inventory is always kept free for it).
 4. It is broken with the best tool in the inventory and picked up again (the drop is walked to if it rolled away). Back in the inventory = the count of that kind of box is what it was before.
 5. If it cannot be found after 11 seconds the **build stops** and says the exact place. The ledger still lists it; `/sb source list` shows it, and the next `/sb start` walks there first and picks it up.
@@ -110,19 +110,19 @@ What the build "has" is ONE number per item, `materials/MaterialStock` (the buil
 * A marked container in a chunk that is not loaded (beyond your render distance) is still a source (the file says what it is); the walk there works as far as the chunks in between are loaded - the build says so and stops when it cannot get there.
 * What a container holds is only known after the builder opened it once (the client is never told, LESSONS.md S5-18). Before that it is listed as "never looked into" and is opened when the build starts.
 * Nothing is ever put INTO a container, and the builder never breaks an ender chest or a chest of yours - only the shulker box it put down itself.
-* A shulker box that stands in the world because of a crash is picked up by the next `/sb start` (the ledger file `smartbuilder/sources/<world>-shulkers.json` remembers it).
+* A shulker box that stands in the world because of a crash is picked up by the next `/sb start` (the ledger file `Lirpri/sources/<world>-shulkers.json` remembers it).
 
 ## Testing it in your real game (Prism)
 
 1. Close Minecraft completely.
-2. In PowerShell: `cd D:\Tools\lipriv2` and then `.\gradlew.bat deployToPrism` (builds the addon and copies it into the Prism mods folder; it only replaces `smartbuilder*.jar`).
+2. In PowerShell: `cd D:\Tools\lipriv2` and then `.\gradlew.bat deployToPrism` (builds the addon and copies it into the Prism mods folder; it only replaces `lirpri*.jar`).
 3. Start the 1.21.1 instance in Prism. **Disable the other builder addon (`smart-printer-addon-1.0.0.jar`) for this test**: two builders loaded at once can fight over the same Litematica placement.
 4. Put the materials of a small schematic in a chest. Stand where you can see the chest and type `/sb source add` (it says "Marked the chest at ..."). `/sb source list` shows it ("never looked into yet").
 5. Empty your inventory except for tools (an iron shovel and pickaxe are enough). Load the schematic with Litematica as usual and type `/sb materials`: the table shows needed / in inventory / in containers / missing.
-6. Type `/sb start`. The builder walks to the chest, opens it, takes what the plan needs, comes back and builds. The log `smartbuilder\logs\build-<time>.log` has a "RESTOCK TRIP" line per trip with the container and the counts.
+6. Type `/sb start`. The builder walks to the chest, opens it, takes what the plan needs, comes back and builds. The log `Lirpri\logs\build-<time>.log` has a "RESTOCK TRIP" line per trip with the container and the counts.
 7. Shulker box variant: put the materials in a shulker box, keep the box in your inventory (no chest marked) and type `/sb start`: the builder puts the box down on a free flat spot next to the build, opens it, takes what it needs, breaks it and picks it up again. Check that the box is in your inventory at the end.
-8. "Any container nearby" variant: open the SmartBuilder screen (J), tab SETTINGS, section Restocking, and switch on `use-nearby-containers` (radius 16 by default); no `/sb source add` is needed then.
-9. If something goes wrong, paste `smartbuilder\logs\build-<time>.log` (the `RESTOCK` lines) and the output of `/sb source list`.
+8. "Any container nearby" variant: open the Lirpri screen (J), tab SETTINGS, section Restocking, and switch on `use-nearby-containers` (radius 16 by default); no `/sb source add` is needed then.
+9. If something goes wrong, paste `Lirpri\logs\build-<time>.log` (the `RESTOCK` lines) and the output of `/sb source list`.
 
 ## Test results
 

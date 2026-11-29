@@ -1,11 +1,11 @@
 ---
 name: Bug report
-about: Report a problem with Lipri
+about: Report a problem with Lirpri
 ---
 
 ## Versions
 
-Lipri, Minecraft, Fabric Loader and any relevant mods.
+Lirpri, Minecraft, Fabric Loader and any relevant mods.
 
 ## What happened?
 

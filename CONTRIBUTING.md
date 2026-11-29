@@ -1,10 +1,10 @@
-# Contributing to Lipri
+# Contributing to Lirpri
 
-For a bug report, include the Lipri version, Minecraft and Fabric Loader versions, what you expected, and steps to reproduce the problem. For a build failure, add the coordinates or a small schematic that reproduces it and the relevant lines from `smartbuilder/logs/` in your game directory. Remove private server addresses and account information before attaching logs.
+For a bug report, include the Lirpri version, Minecraft and Fabric Loader versions, what you expected, and steps to reproduce the problem. For a build failure, add the coordinates or a small schematic that reproduces it and the relevant lines from `Lirpri/logs/` in your game directory. Remove private server addresses and account information before attaching logs.
 
 Use a Java 21 JDK. Run `./gradlew build` on Linux or macOS or `.\gradlew.bat build` in Windows PowerShell. The build runs planner, movement-model, UI, and packaging checks. Read [LESSONS.md](LESSONS.md) before changing planning, placement, movement, or recovery and [UI.md](UI.md) before changing the interface.
 
-Run `./gradlew runSelftest` (Windows PowerShell `.\gradlew.bat runSelftest`) to launch the dedicated dev client in a flat test world. Its results go to `run-selftest/smartbuilder/selftest-result.txt`. See [the local server test setup](testserver/README.md) for the multiplayer test harness.
+Run `./gradlew runSelftest` (Windows PowerShell `.\gradlew.bat runSelftest`) to launch the dedicated dev client in a flat test world. Its results go to `run-selftest/Lirpri/selftest-result.txt`. See [the local server test setup](testserver/README.md) for the multiplayer test harness.
 
 ## Send a pull request
 

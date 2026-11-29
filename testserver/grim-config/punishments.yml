@@ -1,4 +1,4 @@
-# SmartBuilder test server: GrimAC's default punishments with ONE change - every single flag of every check is reported
+# Lirpri test server: GrimAC's default punishments with ONE change - every single flag of every check is reported
 # ("1:1 [alert]" = from the first violation, every time) and written to the log. Nothing is ever kicked or banned: Grim is only
 # a CHECKER here. (Based on GrimAC 2.3.73's own default punishments.yml.)
 # %check_name% - name of the check

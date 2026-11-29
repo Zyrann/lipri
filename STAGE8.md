@@ -75,7 +75,7 @@ The first divergence is at client tick 15311, after step 120 placed a scaffold p
 | 15310 | -58.247 | -0.053361 on Z | Side collision at Z 4014.300; stored Z velocity becomes zero |
 | 15311 | -57.999 | -0.019600 on Z | Feet clear the ledge; normal air acceleration from zero |
 
-On tick 15311 Grim predicts Z movement -0.028959, differing by 0.009359. The later offsets decay with air/ground drag. The client collision and zeroed velocity are visible in the trace; they match Yarn `Entity.move`. This evidence does **not** show SmartBuilder directly changing velocity or position. The inference is that server prediction retained a small velocity after the collision; the exact internal Grim candidate chosen is not logged by consoledebug.
+On tick 15311 Grim predicts Z movement -0.028959, differing by 0.009359. The later offsets decay with air/ground drag. The client collision and zeroed velocity are visible in the trace; they match Yarn `Entity.move`. This evidence does **not** show Lirpri directly changing velocity or position. The inference is that server prediction retained a small velocity after the collision; the exact internal Grim candidate chosen is not logged by consoledebug.
 
 The first probe (`build/grim-stepup-probe-1-*`) had zero Grim flags but stopped after 167 placements: waiting two vertical ticks left too little horizontal travel under a ceiling three blocks above take-off. Its tick 4779 body box touches that ceiling; tick 4781 falls below the ledge before crossing it. That run is a failure and does not count toward the series.
 
@@ -96,7 +96,7 @@ Set-Location D:\Tools\lipriv2
 
 It stops on the first failure or flag and preserves each run's output, result, trace and server log slice under `build/grim-stepup-a-*`. It rejects stale or missing results. The owner later changed this repeat requirement to three; see the current acceptance above.
 
-Reference examined for the prediction investigation: [Grim 2.3.73 PredictionEngine](https://github.com/GrimAnticheat/Grim/blob/v2.3.73/common/src/main/java/ac/grim/grimac/predictionengine/predictions/PredictionEngine.java). No Grim code is included in SmartBuilder.
+Reference examined for the prediction investigation: [Grim 2.3.73 PredictionEngine](https://github.com/GrimAnticheat/Grim/blob/v2.3.73/common/src/main/java/ac/grim/grimac/predictionengine/predictions/PredictionEngine.java). No Grim code is included in Lirpri.
 
 ## Earlier outstanding work
 
@@ -256,7 +256,7 @@ The same review fixed an unfinished-follow-up give-up loop: full `isRight`, rath
 Owner's additional pre-firing report: cooldown-only transition calls no longer emit arm swings or particles, and mining starts only after the current ray and rendered crosshair agree on the intended target. Swing packet trace context and analyzer checks cover premature animation. Native tower/watchdog/Bone run: `build/stage8-visible-mining-fluid-order-native.out`, ongoing. No Part2 final acceptance/commit yet.
 
 
-Visible-mining focused acceptance passed in `build/stage8-visible-mining-fluid-order-native.out`: tower10/10, all scaffold removed, 0 retries/replans. Trace `run-selftest/smartbuilder/logs/trace-2026-10-16_20-44-18.csv` analyzed to `build/stage8-no-prefire-tower-trace.json`:32 mining swings, none outside MINE;8 low-to-high crack sequences, no progression failure, max mining frame24.458ms, no mining frame above100ms. The corrected watchdog-followup scenario also passed all checks,3/3 exact,3 explicit strikes, one give-up and one final-sweep retry. The combined Bone run is ongoing; final Part2 acceptance remains pending.
+Visible-mining focused acceptance passed in `build/stage8-visible-mining-fluid-order-native.out`: tower10/10, all scaffold removed, 0 retries/replans. Trace `run-selftest/Lirpri/logs/trace-2026-10-16_20-44-18.csv` analyzed to `build/stage8-no-prefire-tower-trace.json`:32 mining swings, none outside MINE;8 low-to-high crack sequences, no progression failure, max mining frame24.458ms, no mining frame above100ms. The corrected watchdog-followup scenario also passed all checks,3/3 exact,3 explicit strikes, one give-up and one final-sweep retry. The combined Bone run is ongoing; final Part2 acceptance remains pending.
 
 
 `build/stage8-visible-mining-fluid-order-native.out` ended FAIL before step438 on a cached refill ray,377/425 exact; all19 supplied buckets remained, no unsafe bucket use or premature firing,24 temporary blocks still standing. The original aim at the nominal stand crossed the grassy pond bank when the body stopped0.04 sideways. Refills now solve from the actual eye after walking; a final ray drift gets at most3 re-aims without sending a bucket click. Native BlockView ray regression reproduces stale-bank hit and corrected-source hit (`build/stage8-refill-actual-eye-check.out`,PASS).

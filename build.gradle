@@ -29,49 +29,49 @@ repositories {
 loom {
     runs {
         // `gradlew runSelftest`: starts the dev game, which creates a flat test world by itself, places an in-memory
-        // schematic through Litematica, runs the checks in com.smartbuilder.dev.SelfTest and exits.
+        // schematic through Litematica, runs the checks in com.lirpri.dev.SelfTest and exits.
         // Its files go to run-selftest/ (so run/ stays clean).
         selftest {
             client()
-            configName = "SmartBuilder self test"
+            configName = "Lirpri self test"
             runDir "run-selftest"
-            property "smartbuilder.selftest", "true"
+            property "lirpri.selftest", "true"
             // EVERY test run, visible or not: the window never takes the focus and the game never grabs the mouse (dev-only mixins, LESSONS.md S6-20)
-            property "smartbuilder.nofocus", "true"
+            property "lirpri.nofocus", "true"
             // Bound dev-game memory and background worker pools on the owner's shared PC.
             // Keep NORMAL OS priority (LESSONS.md S5-2); never apply these to the Prism game.
             vmArg "-Xms256m"
             vmArg "-Xmx1024m"
             vmArg "-XX:ActiveProcessorCount=2"
-            // the settings live in memory only (config/smartbuilder.json is neither read nor written): a run always starts from the defaults
-            property "smartbuilder.config.memory", "true"
+            // the settings live in memory only (config/lirpri.json is neither read nor written): a run always starts from the defaults
+            property "lirpri.config.memory", "true"
             // Stage 3: the owner's farm is built for real in the test world (read from the test resources)
-            property "smartbuilder.farmfile", file("src/test/resources/real/farm_v3.json").absolutePath
+            property "lirpri.farmfile", file("src/test/resources/real/farm_v3.json").absolutePath
             // the second permanent acceptance test: the owner's NEW AUTO BREWER, loaded from its real .litematic file through Litematica
-            property "smartbuilder.brewerfile", file("src/test/resources/real/NEW AUTO BREWER.litematic").absolutePath
+            property "lirpri.brewerfile", file("src/test/resources/real/NEW AUTO BREWER.litematic").absolutePath
             // the third permanent acceptance test (2026-10-03): the owner's Bone Bottem
-            property "smartbuilder.bonefile", file("src/test/resources/real/Bone Bottem.litematic").absolutePath
-            property "smartbuilder.slimefile", file("src/test/resources/real/slime1.litematic").absolutePath
-            property "smartbuilder.test.slimeReserveStock", (project.findProperty("slimeReserveStock") ?: "false").toString()
-            property "smartbuilder.test.slimeStock", (project.findProperty("slimeStock") ?: "").toString()
-            property "smartbuilder.test.slimeShortage", (project.findProperty("slimeShortage") ?: "false").toString()
+            property "lirpri.bonefile", file("src/test/resources/real/Bone Bottem.litematic").absolutePath
+            property "lirpri.slimefile", file("src/test/resources/real/slime1.litematic").absolutePath
+            property "lirpri.test.slimeReserveStock", (project.findProperty("slimeReserveStock") ?: "false").toString()
+            property "lirpri.test.slimeStock", (project.findProperty("slimeStock") ?: "").toString()
+            property "lirpri.test.slimeShortage", (project.findProperty("slimeShortage") ?: "false").toString()
             // optional: gradlew runSelftest -Ponly=hopper,tower  (build only the scenarios whose name contains one of these words)
-            property "smartbuilder.only", (project.findProperty("only") ?: "").toString()
+            property "lirpri.only", (project.findProperty("only") ?: "").toString()
             // the movement trace (one line per tick, every jump with its reason) for every build of the self-test
-            property "smartbuilder.trace", "true"
+            property "lirpri.trace", "true"
             if (project.hasProperty("gameJfr")) vmArg "-XX:StartFlightRecording=filename=${file(project.property('gameJfr')).absolutePath},settings=profile,dumponexit=true,maxsize=256m"
-            if (project.hasProperty("gameGpu")) property "smartbuilder.gpuprofile", file(project.property("gameGpu")).absolutePath
+            if (project.hasProperty("gameGpu")) property "lirpri.gpuprofile", file(project.property("gameGpu")).absolutePath
             // -Pui=shots: the interface run (UI.md): every screen, the HUD and the toasts are shown from sample data at each window size
             // and GUI scale and saved as screenshots in docs/screenshots (use it with -Pvisible=true so the window has its normal size)
-            property "smartbuilder.ui", (project.findProperty("ui") ?: "").toString()
-            property "smartbuilder.shotdir", file("docs/screenshots").absolutePath
+            property "lirpri.ui", (project.findProperty("ui") ?: "").toString()
+            property "lirpri.shotdir", file("docs/screenshots").absolutePath
             // QUIET by default (the owner works on the same PC): a tiny, unfocused, background window (WindowQuietMixin) and the lowest
             // settings (dev/QuietMode.java). Normal CPU priority on purpose - see QuietMode's own class comment for why (2026-09-27:
             // below-normal made Windows defer this process's own timers for minutes at a time, even at ~10% system load).
             // gradlew runSelftest -Pvisible=true  shows the window at its normal size with the normal settings, but it is STILL never focused and the mouse is
-            // STILL never grabbed (smartbuilder.nofocus above): the owner works on the same PC while the run goes on.
+            // STILL never grabbed (lirpri.nofocus above): the owner works on the same PC while the run goes on.
             if (!project.hasProperty("visible")) {
-                property "smartbuilder.quiet", "true"
+                property "lirpri.quiet", "true"
                 programArgs "--width", "320", "--height", "240"
             }
             ideConfigGenerated false
@@ -80,35 +80,35 @@ loom {
         // SBTester, builds the test scenarios there (with the one, careful, way of moving) and exits. Files go to run-servertest/.
         servertest {
             client()
-            configName = "SmartBuilder server test"
+            configName = "Lirpri server test"
             runDir "run-servertest"
-            property "smartbuilder.servertest", "true"
-            property "smartbuilder.nofocus", "true" // (see runSelftest)
+            property "lirpri.servertest", "true"
+            property "lirpri.nofocus", "true" // (see runSelftest)
             vmArg "-Xms256m"
             vmArg "-Xmx1024m"
             vmArg "-XX:ActiveProcessorCount=2"
-            property "smartbuilder.config.memory", "true"
-            property "smartbuilder.farmfile", file("src/test/resources/real/farm_v3.json").absolutePath
-            property "smartbuilder.brewerfile", file("src/test/resources/real/NEW AUTO BREWER.litematic").absolutePath
+            property "lirpri.config.memory", "true"
+            property "lirpri.farmfile", file("src/test/resources/real/farm_v3.json").absolutePath
+            property "lirpri.brewerfile", file("src/test/resources/real/NEW AUTO BREWER.litematic").absolutePath
             // the third permanent acceptance test (2026-10-03): the owner's Bone Bottem
-            property "smartbuilder.bonefile", file("src/test/resources/real/Bone Bottem.litematic").absolutePath
-            property "smartbuilder.slimefile", file("src/test/resources/real/slime1.litematic").absolutePath
-            property "smartbuilder.test.slimeReserveStock", (project.findProperty("slimeReserveStock") ?: "false").toString()
-            property "smartbuilder.test.slimeStock", (project.findProperty("slimeStock") ?: "").toString()
-            property "smartbuilder.test.slimeShortage", (project.findProperty("slimeShortage") ?: "false").toString()
-            property "smartbuilder.only", (project.findProperty("only") ?: "").toString()
-            property "smartbuilder.trace", "true"
+            property "lirpri.bonefile", file("src/test/resources/real/Bone Bottem.litematic").absolutePath
+            property "lirpri.slimefile", file("src/test/resources/real/slime1.litematic").absolutePath
+            property "lirpri.test.slimeReserveStock", (project.findProperty("slimeReserveStock") ?: "false").toString()
+            property "lirpri.test.slimeStock", (project.findProperty("slimeStock") ?: "").toString()
+            property "lirpri.test.slimeShortage", (project.findProperty("slimeShortage") ?: "false").toString()
+            property "lirpri.only", (project.findProperty("only") ?: "").toString()
+            property "lirpri.trace", "true"
             // -Pgrimdebug=true: GrimAC prints its per-tick prediction (P / A / O) to the server console for this player (the Stage 8 Simulation investigation)
-            property "smartbuilder.grimdebug", (project.findProperty("grimdebug") ?: "false").toString()
+            property "lirpri.grimdebug", (project.findProperty("grimdebug") ?: "false").toString()
             if (project.hasProperty("gameJfr")) vmArg "-XX:StartFlightRecording=filename=${file(project.property('gameJfr')).absolutePath},settings=profile,dumponexit=true,maxsize=256m"
-            if (project.hasProperty("gameGpu")) property "smartbuilder.gpuprofile", file(project.property("gameGpu")).absolutePath
+            if (project.hasProperty("gameGpu")) property "lirpri.gpuprofile", file(project.property("gameGpu")).absolutePath
             // A local TCP jitter proxy may use another port; the default remains the existing Grim test server.
             def testServerPort = Integer.parseInt((project.findProperty("testServerPort") ?: "25565").toString())
             if (testServerPort < 1 || testServerPort > 65535) throw new GradleException("testServerPort must be between 1 and 65535")
             programArgs "--quickPlayMultiplayer", "localhost:${testServerPort}", "--username", "SBTester"
             // QUIET by default, like runSelftest: -Pvisible=true shows the window
             if (!project.hasProperty("visible")) {
-                property "smartbuilder.quiet", "true"
+                property "lirpri.quiet", "true"
                 programArgs "--width", "320", "--height", "240"
             }
             ideConfigGenerated false
@@ -200,7 +200,7 @@ tasks.named("check") { dependsOn("verifyTestDisplayOptions") }
 
 tasks.matching { it.name == "runSelftest" || it.name == "runServertest" }.configureEach { task ->
     def selftest = task.name == "runSelftest"
-    def result = file((selftest ? "run-selftest" : "run-servertest") + "/smartbuilder/" + (selftest ? "selftest" : "servertest") + "-result.txt")
+    def result = file((selftest ? "run-selftest" : "run-servertest") + "/Lirpri/" + (selftest ? "selftest" : "servertest") + "-result.txt")
     def header = selftest ? "SELFTEST" : "SERVERTEST"
     doFirst {
         writeTestOptions(file(selftest ? "run-selftest" : "run-servertest"),
@@ -250,7 +250,7 @@ dependencies {
     modImplementation "maven.modrinth:malilib:${project.malilib_modrinth_version}"
 
     // Coexistence check only (MIGRATION.md section 4): `gradlew runSelftest -PextraMod=<path to a mod jar> -Ponly=observer` puts that one jar on the dev game's
-    // RUNTIME classpath, so SmartBuilder can be started next to another mod and the log read. Never a compile dependency, never in the release jar.
+    // RUNTIME classpath, so Lirpri can be started next to another mod and the log read. Never a compile dependency, never in the release jar.
     if (project.hasProperty("extraMod")) {
         modLocalRuntime files(project.property("extraMod").toString())
     }
@@ -281,18 +281,18 @@ tasks {
             rename { "${it}_${project.base.archivesName.get()}" }
         }
         // Development-only helpers (the in-game self-test) are compiled for `runSelftest` but never shipped.
-        exclude "com/smartbuilder/dev/**"
+        exclude "com/lirpri/dev/**"
         // CLAUDE.md Stage 5 task 5 (LESSONS.md S5-11): WindowQuietMixin/MouseQuietMixin only ever move, unfocus or reprioritize the
-        // owner's game window when -Dsmartbuilder.quiet=true (set only by runSelftest/runServertest), but the owner asked for them to
+        // owner's game window when -Dlirpri.quiet=true (set only by runSelftest/runServertest), but the owner asked for them to
         // be physically absent from what reaches Prism, not just inert - so out they go, jar and config both.
-        exclude "com/smartbuilder/mixin/dev/**"
-        exclude "smartbuilder-dev.mixins.json"
+        exclude "com/lirpri/mixin/dev/**"
+        exclude "lirpri-dev.mixins.json"
         // The source fabric.mod.json lists the dev config (so runSelftest/runServertest load it); the copy that goes INTO the jar must not,
-        // or every launch of the owner's game would log "Error encountered reading mixin config smartbuilder-dev.mixins.json". (Checked
+        // or every launch of the owner's game would log "Error encountered reading mixin config lirpri-dev.mixins.json". (Checked
         // against the bytecode of the project's own Mixin: a listed-but-missing config is only logged, never fatal - that is not what keeps
         // the game safe, it only keeps the log clean.) The dev line is the only line with that name, so dropping it leaves valid JSON.
         filesMatching("fabric.mod.json") {
-            filter { String line -> line.contains("smartbuilder-dev.mixins.json") ? null : line }
+            filter { String line -> line.contains("lirpri-dev.mixins.json") ? null : line }
         }
     }
 
@@ -308,8 +308,8 @@ tasks {
 
     test {
         useJUnitPlatform()
-        // the unit tests never read or write the owner's config/smartbuilder.json
-        systemProperty "smartbuilder.config.memory", "true"
+        // the unit tests never read or write the owner's config/lirpri.json
+        systemProperty "lirpri.config.memory", "true"
         // gradlew test -Pnoperf : everything except the 50,000-block performance guard (about a minute on its own); the final run of a stage includes it
         if (project.hasProperty("noperf")) exclude "**/PerformanceTest*"
         // lets you run e.g. gradlew test -Dfuzz.cases=50 for a quick fuzz
@@ -344,7 +344,7 @@ tasks.register("verifyDevMixinsExcluded") {
         def leaked = []
         new java.util.zip.ZipFile(builtJar).withCloseable { zip ->
             zip.entries().each { entry ->
-                if (entry.name.startsWith("com/smartbuilder/mixin/dev/") || entry.name == "smartbuilder-dev.mixins.json") {
+                if (entry.name.startsWith("com/lirpri/mixin/dev/") || entry.name == "lirpri-dev.mixins.json") {
                     leaked << entry.name
                 }
             }
@@ -360,17 +360,17 @@ tasks.register("verifyDevMixinsExcluded") {
             if (entry == null) throw new GradleException("${builtJar.name} has no fabric.mod.json")
             modJson = new groovy.json.JsonSlurper().parse(zip.getInputStream(entry).bytes)
         }
-        if (modJson.mixins != ["smartbuilder.mixins.json"]) {
+        if (modJson.mixins != ["lirpri.mixins.json"]) {
             throw new GradleException("The fabric.mod.json inside ${builtJar.name} lists the mixin configs ${modJson.mixins}; " +
-                "the release must list exactly [smartbuilder.mixins.json] (the dev config is only for runSelftest/runServertest).")
+                "the release must list exactly [lirpri.mixins.json] (the dev config is only for runSelftest/runServertest).")
         }
-        logger.lifecycle("verifyDevMixinsExcluded: ${builtJar.name} contains no quiet-mode mixin content and lists only smartbuilder.mixins.json.")
+        logger.lifecycle("verifyDevMixinsExcluded: ${builtJar.name} contains no quiet-mode mixin content and lists only lirpri.mixins.json.")
     }
 }
 tasks.named("check") { dependsOn "verifyDevMixinsExcluded" }
 
 // ---------------------------------------------------------------------------------------------
-// verifyNoMeteor: SmartBuilder is a standalone Fabric mod (needs only Fabric API + Litematica + MaLiLib; MIGRATION.md). This fails the build if ANY class
+// verifyNoMeteor: Lirpri is a standalone Fabric mod (needs only Fabric API + Litematica + MaLiLib; MIGRATION.md). This fails the build if ANY class
 // we compile (the game classes AND the dev harness) or the remapped release jar still refers to a Meteor Client or Baritone class / package, and if the
 // mod metadata or a mixin config names either of them as a dependency. It reads the real class files (every name a class uses is in its constant pool, as
 // "meteordevelopment/..." in descriptors and "meteordevelopment.meteorclient..." in a Class.forName string), so a leftover import, a fully-qualified name or a
@@ -378,7 +378,7 @@ tasks.named("check") { dependsOn "verifyDevMixinsExcluded" }
 // ---------------------------------------------------------------------------------------------
 tasks.register("verifyNoMeteor") {
     group = "verification"
-    description = "Fails if any SmartBuilder class, the release jar, fabric.mod.json or a mixin config refers to Meteor Client or Baritone."
+    description = "Fails if any Lirpri class, the release jar, fabric.mod.json or a mixin config refers to Meteor Client or Baritone."
     dependsOn "classes", "processResources", "remapJar"
     doLast {
         def forbidden = ["meteordevelopment", "baritone"]
@@ -414,9 +414,9 @@ tasks.register("verifyNoMeteor") {
             }
         }
         if (!found.isEmpty()) {
-            throw new GradleException("SmartBuilder must not use Meteor Client or Baritone any more, but found:" + System.lineSeparator() + "  " + found.unique().join(System.lineSeparator() + "  "))
+            throw new GradleException("Lirpri must not use Meteor Client or Baritone any more, but found:" + System.lineSeparator() + "  " + found.unique().join(System.lineSeparator() + "  "))
         }
-        logger.lifecycle("verifyNoMeteor: no class, resource, mixin config or mod metadata of SmartBuilder refers to Meteor Client or Baritone.")
+        logger.lifecycle("verifyNoMeteor: no class, resource, mixin config or mod metadata of Lirpri refers to Meteor Client or Baritone.")
     }
 }
 tasks.named("check") { dependsOn "verifyNoMeteor" }
@@ -425,7 +425,7 @@ tasks.named("check") { dependsOn "verifyNoMeteor" }
 // deployToPrism: build the addon and copy it into the owner's Prism instance.
 //
 // Safety rules (see CLAUDE.md): the ONLY files ever deleted from the mods folder are jars whose
-// name starts with "lipri-" or "smartbuilder" (our own older builds). Every other mod is left untouched.
+// name starts with "lirpri" (our own older builds). Every other mod is left untouched.
 // ---------------------------------------------------------------------------------------------
 // Prepare the movement/executor bytecode that would otherwise load during a
 // build. Leave unused UI/planner classes lazy to avoid extra memory use.
@@ -437,17 +437,17 @@ tasks.named("processResources") {
         sourceSets.main.output.classesDirs.asFileTree.visit { entry ->
             def path = entry.relativePath.segments.join('/')
             if (!entry.directory && path.endsWith(".class")
-                && (path.startsWith("com/smartbuilder/execute/") || path.startsWith("com/smartbuilder/walk/"))) {
+                && (path.startsWith("com/lirpri/execute/") || path.startsWith("com/lirpri/walk/"))) {
                 names.add(path.substring(0, path.length() - 6).replace('/', '.'))
             }
         }
-        new File(destinationDir, "smartbuilder-runtime-classes.txt").setText(names.unique().sort().join("\n") + "\n", "UTF-8")
+        new File(destinationDir, "lirpri-runtime-classes.txt").setText(names.unique().sort().join("\n") + "\n", "UTF-8")
     }
 }
 
 tasks.register("deployToPrism") {
-    group = "smartbuilder"
-    description = "Builds the mod and copies ONLY the SmartBuilder jar into the Prism 1.21.1 instance mods folder (replacing older Lipri jars)."
+    group = "lirpri"
+    description = "Builds the mod and copies ONLY the Lirpri jar into the Prism 1.21.1 instance mods folder (replacing older Lirpri jars)."
     dependsOn "build", "verifyDevMixinsExcluded", "verifyNoMeteor"
 
     doLast {
@@ -461,10 +461,10 @@ tasks.register("deployToPrism") {
             throw new GradleException("The built jar was not found: ${newJar}")
         }
 
-        // Replace Lipri releases and earlier SmartBuilder builds.
+        // Replace earlier jars of the current mod.
         def older = (modsDir.listFiles() ?: new File[0]).findAll {
             def name = it.name.toLowerCase(Locale.ROOT)
-            it.isFile() && name.endsWith(".jar") && (name.startsWith("lipri-") || name.startsWith("smartbuilder"))
+            it.isFile() && name.startsWith("lirpri") && name.endsWith(".jar")
         }
 
         def closeGameMessage = "\n\nMinecraft still has the file open. Close the game completely (and the Prism instance window), then run this command again."
@@ -484,7 +484,7 @@ tasks.register("deployToPrism") {
             throw new GradleException("Could not copy the new jar to ${target}." + closeGameMessage, e)
         }
         logger.lifecycle("Deployed ${newJar.name} to ${modsDir}")
-        logger.lifecycle("Lipri requires Fabric API, Litematica and MaLiLib.")
+        logger.lifecycle("Lirpri requires Fabric API, Litematica and MaLiLib.")
     }
 }
 
@@ -498,17 +498,17 @@ tasks.register("deployToPrism") {
 // and writes plan-<name>.txt (+ plan-<name>-steps.txt) into the output folder.
 // ---------------------------------------------------------------------------------------------
 tasks.register("planFile", JavaExec) {
-    group = "smartbuilder"
+    group = "lirpri"
     description = "Plans an exported schematic file (-Pfile=<path>) and prints the result."
     dependsOn "classes"
     classpath = sourceSets.main.output
     // FluidFlow uses Minecraft's bundled Fastutil. Keep this standalone runner
     // on that exact resolved jar too, without loading the Minecraft runtime.
     classpath += sourceSets.main.compileClasspath.filter { it.name.startsWith("fastutil-") }
-    mainClass = "com.smartbuilder.planner.io.PlanFileMain"
+    mainClass = "com.lirpri.planner.io.PlanFileMain"
     doFirst {
         if (!project.hasProperty("file")) {
-            throw new GradleException("Tell me which file to plan, for example:  gradlew planFile -Pfile=%APPDATA%/PrismLauncher/instances/1.21.1/minecraft/smartbuilder/export/myfarm.json")
+            throw new GradleException("Tell me which file to plan, for example:  gradlew planFile -Pfile=%APPDATA%/PrismLauncher/instances/1.21.1/minecraft/Lirpri/export/myfarm.json")
         }
         def a = [project.property("file").toString(), project.findProperty("outDir")?.toString() ?: "build/plans"]
         if (project.hasProperty("maxMillis")) a << project.property("maxMillis").toString()

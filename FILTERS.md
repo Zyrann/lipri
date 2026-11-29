@@ -1,9 +1,9 @@
-# SmartBuilder filters (Task C): leave blocks out, build another block instead
+# Lirpri filters (Task C): leave blocks out, build another block instead
 
-Two kinds of rule change what SmartBuilder builds, and both are applied to the schematic BEFORE anything else looks at it, so the plan, the material
+Two kinds of rule change what Lirpri builds, and both are applied to the schematic BEFORE anything else looks at it, so the plan, the material
 list, the debug render, the verification sweep and the final "everything is exact" check all see the same, filtered schematic:
 
-- **IGNORE** a block type (or one single block): SmartBuilder does not place it, does not break it, does not count it in the material list or in the
+- **IGNORE** a block type (or one single block): Lirpri does not place it, does not break it, does not count it in the material list or in the
   progress, and does not draw it in the debug render. Whatever the real world has in that cell stays.
 - **REPLACE** block A by block B: every A of the schematic is built as B. B keeps every property both blocks have (facing, half, axis, type, waterlogged...);
   what B has and A lacks keeps B's default; what A has and B lacks is dropped (the warning says which).
@@ -25,10 +25,10 @@ the same lines (`Filters active for "<schematic>"`).
 
 ## Where the rules are kept
 
-- **For one schematic**: `smartbuilder\filters\<schematic name>.json` in the game folder (for the owner:
-  `%APPDATA%\PrismLauncher\instances\1.21.1\minecraft\smartbuilder\filters\`). The name is the schematic's file name without the
+- **For one schematic**: `Lirpri\filters\<schematic name>.json` in the game folder (for the owner:
+  `%APPDATA%\PrismLauncher\instances\1.21.1\minecraft\Lirpri\filters\`). The name is the schematic's file name without the
   extension. The file is plain JSON and can be edited by hand; an empty rule set deletes the file.
-- **For every schematic** ("global"): two settings of the SmartBuilder module, `ignore-blocks` (a block list) and `replace-rules` (one `from -> to` per line,
+- **For every schematic** ("global"): two settings of the Lirpri module, `ignore-blocks` (a block list) and `replace-rules` (one `from -> to` per line,
   e.g. `minecraft:cobblestone -> minecraft:stone`). `/sb ignore add <block> global` and `/sb replace <from> <to> confirm global` write them; a rule written
   straight into the module setting is applied as it stands (no warnings).
 - Both kinds are merged; where both replace the same block, the schematic's own rule wins. An ignored block is never replaced (ignoring wins), and
@@ -57,7 +57,7 @@ becomes a "needs manual" block with the reason, like every block that has nothin
 ## The survival-illegal list (Stage 5): blocks survival cannot make are ignored by themselves
 
 Some blocks in a schematic can never be built in survival: nobody can get them as an item, or they cannot be picked up at all, or the game creates
-them itself. Building "everything" would stop at the first one ("missing: 1 x light"), so SmartBuilder leaves them out **before anything is planned,
+them itself. Building "everything" would stop at the first one ("missing: 1 x light"), so Lirpri leaves them out **before anything is planned,
 through the filter system above, with exactly the effect of `/sb ignore add <block>`**: not placed, not broken, not in the material list, not in the
 progress, not in the final check (so they are never "missing", "MANUAL" or "failed"), and the planner never uses their cells as support, floor or a
 face to click (it sees only what the REAL world has in that cell; a block that is really there is not used either, and FULL clearing leaves the
@@ -102,4 +102,4 @@ cell alone).
 - In the game (`gradlew runSelftest -Ponly=farm+filters`): the owner's farm is loaded into Litematica as it is; the test types `/sb replace minecraft:cobblestone
   minecraft:stone confirm` and `/sb ignore add minecraft:bamboo`, builds, and checks against a map worked out by hand in the test (not by the mod's own filter
   code): the plan holds exactly the filtered farm (no cobblestone, no bamboo), the world matches it 100 %, the two bamboo cells are still air, there is no
-  cobblestone anywhere in the build, the file `smartbuilder\filters\<schematic>.json` has both rules and the build log lists them.
+  cobblestone anywhere in the build, the file `Lirpri\filters\<schematic>.json` has both rules and the build log lists them.

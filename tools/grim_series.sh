@@ -27,9 +27,9 @@ for n in $(seq 1 "$runs"); do
   # alerts only (Grim's own debug lines carry P:/A:/O: and no 'failed')
   flags=$(grep -a " failed " "build/grim-$label-$n.server.log" | grep -ac "Grim")
   sim=$(grep -a " failed Simulation" "build/grim-$label-$n.server.log" | grep -ac "Grim")
-  trace=$(ls -t run-servertest/smartbuilder/logs/trace-*.csv 2>/dev/null | head -1)
+  trace=$(ls -t run-servertest/Lirpri/logs/trace-*.csv 2>/dev/null | head -1)
   [ -n "$trace" ] && cp "$trace" "build/grim-$label-$n.trace.csv"
-  result=$(grep -a "SERVERTEST RESULT" run-servertest/smartbuilder/servertest-result.txt 2>/dev/null | head -1)
+  result=$(grep -a "SERVERTEST RESULT" run-servertest/Lirpri/servertest-result.txt 2>/dev/null | head -1)
   echo "run $n: exit $code, flags $flags (Simulation $sim), $result, $(date '+%F %T')" >> "$summary"
   sleep 20
 done

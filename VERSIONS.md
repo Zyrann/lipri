@@ -1,8 +1,8 @@
 # VERSIONS.md — dependency versions and where each came from
 
-**Since 2026-10-04 SmartBuilder is a standalone Fabric mod: it needs only Fabric API + Litematica + MaLiLib** (MIGRATION.md). Meteor Client and Baritone are no
+**Since 2026-10-04 Lirpri is a standalone Fabric mod: it needs only Fabric API + Litematica + MaLiLib** (MIGRATION.md). Meteor Client and Baritone are no
 longer dependencies, compile-time or run-time; the rows and sections that described them are removed or marked as history below. The owner's game may still
-contain both jars - SmartBuilder does not use them.
+contain both jars - Lirpri does not use them.
 
 Source of truth: the owner's Prism instance. Read on 2026-09-20, read-only, from
 `%APPDATA%\PrismLauncher\instances\1.21.1\minecraft\mods` (each jar's `fabric.mod.json`)
@@ -34,7 +34,7 @@ and `...\instances\1.21.1\mmc-pack.json` (loader), cross-checked with `minecraft
 | Gradle | 9.2.0 | services.gradle.org. Loom 1.14 was itself built with Gradle 9.2.0. | build passes |
 | JUnit | 5.10.2 (+ `fabric-loader-junit` 0.19.2) | Maven Central / Fabric Maven; tests only | tests pass |
 
-No local jars are needed: nothing had to be copied into `libs\`. The dev game is started by `gradlew runSelftest` / `runServertest` with Fabric API + Litematica + MaLiLib + SmartBuilder and nothing else (`-PextraMod=<jar>` puts ONE more mod jar on its runtime classpath for the coexistence check, MIGRATION.md section 4).
+No local jars are needed: nothing had to be copied into `libs\`. The dev game is started by `gradlew runSelftest` / `runServertest` with Fabric API + Litematica + MaLiLib + Lirpri and nothing else (`-PextraMod=<jar>` puts ONE more mod jar on its runtime classpath for the coexistence check, MIGRATION.md section 4).
 
 ## Where the source code of the dependencies was read (for API citations)
 
@@ -50,7 +50,7 @@ HUD system, packet / game-left / tick / 3D-render events). Litematica: `Schemati
 (self-test only).
 
 ## Other jars in the owner's mods folder that are NOT ours (never touch)
-Everything except a `smartbuilder*.jar`. In particular `smart-printer-addon-1.0.0.jar` (id `smart-printer-addon`, entrypoint `com.printer.PrinterAddon`) is the earlier printer addon (post-mortem in LESSONS.md). It is loaded in the owner's game and also reads Litematica placements: test SmartBuilder with it disabled.
+Everything except a `lirpri*.jar`. In particular `smart-printer-addon-1.0.0.jar` (id `smart-printer-addon`, entrypoint `com.printer.PrinterAddon`) is the earlier printer addon (post-mortem in LESSONS.md). It is loaded in the owner's game and also reads Litematica placements: test Lirpri with it disabled.
 
 ## Stage 4 additions (walking, test server)
 
@@ -96,7 +96,7 @@ measured 24,659 bytes before and 8,272 after; all four real schematic planner te
 | Font | None added: the game's own font (the vanilla bitmap font, 8 px, one bold weight) - a flat tool that looks like the game has no reason to ship a font. An earlier version used a custom font; it is gone together with its files and licence. |
 | Drawing | Minecraft 1.21.1 (Yarn sources in the Loom cache): `DrawContext` (`fill`, `drawText`, `getMatrices`, `drawItemWithoutEntity`, `enableScissor` / `disableScissor` + `draw()` to flush), `Screen` (`render`, `keyPressed`, `mouseClicked`, `mouseScrolled`, `shouldPause`), `ScreenshotRecorder.takeScreenshot` (dev). Nothing custom is rendered: only flat fills, vanilla text and vanilla item icons. |
 | HUD | Our own `ui/hud/HudStack`, drawn on Fabric API's `HudRenderCallback` (the end of `InGameHud.render`) in RAW window pixels: `render/RawGui` swaps in `new Matrix4f().setOrtho(0, framebufferWidth, framebufferHeight, 0, 1000, 21000)` and puts back the GUI one that `GameRenderer.render` builds (read there). |
-| Key | Fabric API `KeyBindingHelper.registerKeyBinding`, registered from the Fabric `client` entry point (`SmartBuilderClient`, the first thing it does): Fabric's registry refuses a key once `GameOptions` exists ("GameOptions has already been initialised" - found by the first run, when the key was registered later). Default **J**: B clashes with Xaero's Minimap "New Waypoint" in the owner's game (read with `javap` from `xaerominimap-fabric-1.21.1-25.3.12.jar`, `MinimapKeyMappings`); the other keys of the owner's mods read the same way: Xaero minimap B U Z KP+, Xaero world map M ] RShift, Simple Voice Chat M N H V G Caps. |
+| Key | Fabric API `KeyBindingHelper.registerKeyBinding`, registered from the Fabric `client` entry point (`LirpriClient`, the first thing it does): Fabric's registry refuses a key once `GameOptions` exists ("GameOptions has already been initialised" - found by the first run, when the key was registered later). Default **J**: B clashes with Xaero's Minimap "New Waypoint" in the owner's game (read with `javap` from `xaerominimap-fabric-1.21.1-25.3.12.jar`, `MinimapKeyMappings`); the other keys of the owner's mods read the same way: Xaero minimap B U Z KP+, Xaero world map M ] RShift, Simple Voice Chat M N H V G Caps. |
 | Sounds | `PositionedSoundInstance.master(SoundEvent, pitch, volume)`, `SoundEvents.UI_BUTTON_CLICK`, `BLOCK_NOTE_BLOCK_CHIME`, `BLOCK_NOTE_BLOCK_BASS` (vanilla, quiet). |
 
 ## Standalone migration (2026-10-04) - what the replacements use and where each was read
@@ -111,4 +111,4 @@ measured 24,659 bytes before and 8,272 after; all four real schematic planner te
 | Rotation | `ClientPlayerEntity.sendMovementPackets` reads `getYaw()` / `getPitch()` (nothing to request: MIGRATION.md section 2.7). |
 | Chat | `InGameHud.getChatHud().addMessage(Text)`. |
 | Old settings | `NbtIo.readCompressed(Path, NbtSizeTracker)` (gzip NBT) on Meteor 0.5.8's `modules.nbt` / `hud.nbt`; their layout was read in Meteor's source (read-only; nothing of it is copied). |
-| Config file | Gson (shipped with Minecraft): `config/smartbuilder.json`. |
+| Config file | Gson (shipped with Minecraft): `config/lirpri.json`. |

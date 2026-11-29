@@ -1,11 +1,11 @@
-# SmartBuilder test server (Paper 1.21.1 + GrimAC)
+# Lirpri test server (Paper 1.21.1 + GrimAC)
 
-A small server that runs on YOUR PC, only to check that SmartBuilder plays by the **vanilla rules**. GrimAC is an anti-cheat plugin that knows
+A small server that runs on YOUR PC, only to check that Lirpri plays by the **vanilla rules**. GrimAC is an anti-cheat plugin that knows
 what a normal player can do (how fast he can walk, how quickly he can turn, how far he can reach, ...). Here it is only a **checker**: it
 never kicks or bans anybody, it just prints a line in the server window every time something looks impossible.
 
-If Grim prints a line while SmartBuilder builds, then SmartBuilder did something a vanilla client cannot do. That is a bug to fix in
-SmartBuilder, never something to switch off.
+If Grim prints a line while Lirpri builds, then Lirpri did something a vanilla client cannot do. That is a bug to fix in
+Lirpri, never something to switch off.
 
 ## 1. One-time setup
 
@@ -30,9 +30,9 @@ Wait for the line `Done (...s)! For help, type "help"`. Keep this window open: *
 
 ## 3. Join it from Prism
 
-1. Close nothing else: Minecraft with SmartBuilder is started from Prism as usual (instance `1.21.1`).
+1. Close nothing else: Minecraft with Lirpri is started from Prism as usual (instance `1.21.1`).
 2. In Minecraft: **Multiplayer -> Direct Connection**, type `localhost`, **Join Server**.
-3. You are in a flat, peaceful survival world. SmartBuilder always moves the careful way (there are no other profiles any more), here and everywhere.
+3. You are in a flat, peaceful survival world. Lirpri always moves the careful way (there are no other profiles any more), here and everywhere.
 4. Get yourself the blocks the schematic needs, for example (you are an operator):
    `/give YourName minecraft:stone 64`, `/give YourName minecraft:observer 8` ... and about 64 of `minecraft:dirt` (scaffold blocks) and an
    `iron_shovel`. Check with `/sb materials` what is needed.
@@ -46,10 +46,10 @@ Ordinary lines look like `[12:00:01 INFO]: YourName joined the game`. Grim lines
 [13:12:58 INFO]: Grim » YourName failed Post (x2) player block placement v1.21
 ```
 
-meaning: player, **check name**, how many times so far, extra details (this exact line is what the first version of SmartBuilder caused:
+meaning: player, **check name**, how many times so far, extra details (this exact line is what the first version of Lirpri caused:
 it sent the click AFTER the movement packet of the same tick; that is fixed, see LESSONS.md S4-13). What the check names mean:
 
-| Check | What Grim says you did wrong | What it points to in SmartBuilder |
+| Check | What Grim says you did wrong | What it points to in Lirpri |
 |---|---|---|
 | `Simulation`, `Speed`, `Timer`, `GroundSpoof`, `NoFall` | your movement is not what the keys you pressed could have produced | the walker (sprint, jump, drop, sneak-at-edge) or a rubber-band after a bad step |
 | `Reach`, `Hitboxes` | a click / hit was farther away than a player can reach | the reach margin or the click solver |
@@ -58,8 +58,8 @@ it sent the click AFTER the movement packet of the same tick; that is fixed, see
 | `BadPackets...`, `PacketOrder`, `Post` | the packets came in an order or a number a normal client does not send | how the actions send clicks and rotations |
 | `NoSlow`, `Sprint`, `MultiActions` | sprinting / using items in a way the game forbids | the walker's sprint rules |
 
-Any line at all is worth sending. Also tell what SmartBuilder was doing at that moment: the build log
-(`...\minecraft\smartbuilder\logs\build-....log`) has a timestamp for every step.
+Any line at all is worth sending. Also tell what Lirpri was doing at that moment: the build log
+(`...\minecraft\Lirpri\logs\build-....log`) has a timestamp for every step.
 
 Grim's own log is `testserver\server\logs\latest.log` (the same lines as in the window). A "rubber-band" (the game suddenly puts you back a
 step) is also a sign that the server disagreed with the client.
@@ -78,7 +78,7 @@ step) is also a sign that the server disagreed with the client.
 made Grim flag `Timer` / `TimerLimit` / `Simulation` once and set the player back, which says nothing about the code).
 
 `gradlew runServertest` starts a second game by itself, joins this server, clears an area, builds the farm and the NEW AUTO BREWER from Litematica's
-own schematic data and prints how many Grim lines came out (the result is in `run-servertest\smartbuilder\servertest-result.txt`). Like `runSelftest`
+own schematic data and prints how many Grim lines came out (the result is in `run-servertest\Lirpri\servertest-result.txt`). Like `runSelftest`
 it is QUIET by default because the developer works on the same PC: a tiny window (320 x 240) that is never focused and is sent to the back, the lowest
 video options, no sound, normal CPU priority (a lower priority made Windows stall the game's own timers, see LESSONS.md R43). `-Pvisible=true` shows
 the window normally (only when somebody wants to watch a run). These quiet-mode parts exist only in the developer's test runs; the jar you put into

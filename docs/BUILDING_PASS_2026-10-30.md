@@ -103,7 +103,7 @@ and independently checks that all 29 basin blocks remain unchanged. Run 19
 includes that fixture and the full Slime litematic in a visible test window.
 
 The original Bone dispenser trace is still available. In
-`run-selftest/smartbuilder/logs/trace-2026-10-27_20-11-57.csv`, row 90818
+`run-selftest/lirpri/logs/trace-2026-10-27_20-11-57.csv`, row 90818
 records yaw -2167.654 and pitch 11.474 in an outgoing look packet. Row 90823
 records the corresponding west-face interaction 49.946 ms later. The
 outgoing look was southward, as required for a north-facing dispenser. That
@@ -301,7 +301,7 @@ Run 9 median frame time was 16.69 ms, p99 19.58 ms, maximum 263.1 ms, and 1% low
 45.42 FPS, with 23 frames above 40 ms. Its process sampler recorded 1,587
 one-second samples: peak resident 1,547.5 MiB, private 1,723.4 MiB; mean 0.41
 CPU cores, peak 3.17 cores, always Normal priority. These are whole-process
-measurements, not CPU attributable solely to SmartBuilder. The mining checker
+measurements, not CPU attributable solely to Lirpri. The mining checker
 rejects one of 375 episodes (105,-54,6010 ended at texture 3); no premature swing
 or mining frame above 100 ms was observed. The trace proves the incomplete
 episode was explicitly aborted by the 120-second watchdog during underfoot
@@ -514,8 +514,8 @@ The current build fails its tests, so `deployToPrism` is blocked. Do not skip te
    .\gradlew.bat deployToPrism --no-daemon '-Dorg.gradle.jvmargs=-Xmx512m -XX:ActiveProcessorCount=2' --max-workers=1
    ```
 
-2. In Prism, select the **1.21.1** instance, choose **Edit > Mods**, and disable the other builder addon, such as Smart Printer Addon. Two builder addons can conflict. Keep Fabric API, Litematica, MaLiLib and SmartBuilder enabled.
+2. In Prism, select the **1.21.1** instance, choose **Edit > Mods**, and disable the other builder addon, such as Smart Printer Addon. Two builder addons can conflict. Keep Fabric API, Litematica, MaLiLib and Lirpri enabled.
 3. Launch that instance and use a disposable survival test world. Load and place `slime1.litematic` with Litematica. Supply materials and tools, press **J**, then choose **Start** on the Dashboard.
-4. Repeat with **Bone Bottem** in a separate empty area. Acceptance requires the full-state verification to finish, no material shortage while recoverable stock exists, every scaffold block removed, buckets retained, and no server corrections. Keep the log from `<instance>\minecraft\smartbuilder\logs\` if it stops.
+4. Repeat with **Bone Bottem** in a separate empty area. Acceptance requires the full-state verification to finish, no material shortage while recoverable stock exists, every scaffold block removed, buckets retained, and no server corrections. Keep the log from `<instance>\minecraft\lirpri\logs\` if it stops.
 
 The original Prism jars and schematic files were not changed. Java 21 was rechecked and is installed. The referenced RTK.md was not present in the workspace.

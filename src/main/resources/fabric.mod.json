@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "id": "smartbuilder",
+  "id": "lirpri",
   "version": "${version}",
-  "name": "Lipri",
+  "name": "Lirpri",
   "description": "Plans and builds Litematica schematics in survival, step by step, like a careful player. Standalone: needs only Fabric API, Litematica and MaLiLib.",
   "authors": [
-    "Lipri"
+    "Lirpri"
   ],
   "license": "MIT",
-  "icon": "assets/smartbuilder/icon.png",
+  "icon": "assets/lirpri/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.smartbuilder.SmartBuilderClient"
+      "com.lirpri.LirpriClient"
     ]
   },
   "mixins": [
-    "smartbuilder-dev.mixins.json",
-    "smartbuilder.mixins.json"
+    "lirpri-dev.mixins.json",
+    "lirpri.mixins.json"
   ],
   "depends": {
     "java": ">=21",

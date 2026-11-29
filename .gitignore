@@ -32,7 +32,7 @@ bin/
 
 run/
 
-# SmartBuilder / test output
+# Lirpri / test output
 logs/
 run-selftest/
 run-servertest/

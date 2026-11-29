@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-Reads SmartBuilder movement traces (smartbuilder/logs/trace-*.csv, see MoveTrace.java) and measures how smooth the AIM and the WALKING
+Reads Lirpri movement traces (Lirpri/logs/trace-*.csv, see MoveTrace.java) and measures how smooth the AIM and the WALKING
 were. Nothing here is a guess: every number comes from the rows the game wrote.
 
 Rows (first column): F = render frame, T = tick (what vanilla acts on), P = right after the tick, S = movement packet sent, E = event.
@@ -707,7 +707,7 @@ def taskb_metrics(tr):
         if e["note"].startswith("PROFILE "):
             m["profile"] = e["note"].split()[1]
             break
-    # times the view was moved by something else than SmartBuilder (the real mouse, a server correction): fast turning right after one is not ours
+    # times the view was moved by something else than Lirpri (the real mouse, a server correction): fast turning right after one is not ours
     outside = [e["t"] for e in tr.events if e["note"].startswith("OUTSIDE-MOVE")]
     m["outside_moves"] = len(outside)
     if outside:
